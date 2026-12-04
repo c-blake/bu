@@ -33,6 +33,9 @@ const decs: seq[Decoder] = @[
   (".zst"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
   ( ".zs"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
   (".tzs"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
+  (".zst"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
+  ( ".zs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
+  (".tzs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
   (".pdf"    , "%PDF"       , 1, @["pdftotext", "", "-"]),
   (".ps"     , "%!PS"       , 0, @["ps2ascii"]),
   (".ps.gz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
