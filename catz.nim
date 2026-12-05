@@ -60,23 +60,28 @@ proc decode(decIx: int; path: string) = # Use above table to execvp a decoder
   discard execvp(dc.av[0].cstring, allocCStringArray(dc.av))
   quit(&"catz: decoder \"{dc.av[0]}\": {errstr()}", 1)
 
-proc sfx2ix(file: string): int =        # Find decoder from sfx/extension
-  result = -1
-  for i, d in decs: (if file.endsWith(d.ext): return i)
+proc sfx2ix(file: string, lim=int.high): int = # Find decoder from sfx
+  result = -1; var best = 0             # LONGEST ext wins: .ps.gz beats .gz
+  for i, d in decs:
+    if i >= lim: break
+    if file.endsWith(d.ext) and d.ext.len > best: result = i; best = d.ext.len
 const noLossy = "x.pdf".sfx2ix          # Fencepost for non-Lossy decoders
 
-proc hdr2ix(hdr: string): int =         # Find decoder from hdr/magic number
+proc hdr2ix(hdr: string, lim=int.high): int = # Find decoder from magic
   result = -1
-  for i, d in decs: (if hdr.startsWith(d.hdr): return i)
+  for i, d in decs:
+    if i >= lim: break
+    if hdr.startsWith(d.hdr): return i
 
-proc file2ix(path: string; fd: cint; hdr: var string; off: var int): int =
+proc file2ix(path: string; fd: cint; hdr: var string; off: var int;
+             lim: int): int =
   result = -1                           # Find decoder from either
   hdr.setLen PEEK
   off = 0
   if path.len > 0:                      # Try to infer via sfx & return if can
-    if (result = sfx2ix(path); result != -1): return
+    if (result = sfx2ix(path, lim); result != -1): return
   off = read(fd, hdr[0].addr, PEEK)     # ..then via hdr/aka magic number.
-  if off == PEEK: result = hdr2ix(hdr)  # Have read enough bytes to classify
+  if off == PEEK: result = hdr2ix(hdr, lim) # Have read enough to classify
   if lseek(fd, -off, SEEK_CUR) != -1:   # Rewind by whatever was read, if can
     off = 0                             # Register no stolen bytes.
 
@@ -120,8 +125,7 @@ proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
     discard close(0)
     if open(path, O_RDONLY) != 0:
       stderr.write &"{av0}: open(\"{path}\"): {errstr()}\n"; return
-  let decIx0 = file2ix(path, 0, hdr, off)
-  let decIx = if cNL: (if decIx0 < noLossy: decIx0 else: -1) else: decIx0
+  let decIx = file2ix(path, 0, hdr, off, if cNL: noLossy else: int.high)
   if off > 0:                           # Unseekable; fork to re-prepend hdr
     var fds: array[2, cint]
     if pipe(fds) == -1: stderr.write &"{av0}: pipe: {errstr()}\n"; return
