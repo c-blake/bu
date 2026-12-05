@@ -36,7 +36,7 @@ const decs: seq[Decoder] = @[
   (".zst"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
   ( ".zs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
   (".tzs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
-  (".pdf"    , "%PDF"       , 1, @["pdftotext", "", "-"]),
+  (".pdf"    , "%PDF"       , 1, @["pdftotext", "", "-"]), #-- LOSSY DECODERS --
   (".ps"     , "%!PS"       , 0, @["ps2ascii"]),
   (".ps.gz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
   (".ps.bz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
@@ -63,6 +63,7 @@ proc decode(decIx: int; path: string) = # Use above table to execvp a decoder
 proc sfx2ix(file: string): int =        # Find decoder from sfx/extension
   result = -1
   for i, d in decs: (if file.endsWith(d.ext): return i)
+const noLossy = "x.pdf".sfx2ix          # Fencepost for non-Lossy decoders
 
 proc hdr2ix(hdr: string): int =         # Find decoder from hdr/magic number
   result = -1
@@ -111,6 +112,7 @@ proc fdCopy(src, dst: cint) =           # File descriptor copy loop
     if writeAll(dst, buf, nR) != nR: quit(17)
   if nR < 0: quit(&"catz: read: {errstr()}", 3)
 
+let cNL = "CATZ_NOLOSSY".existsEnv
 proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
   var hdr = newStringOfCap(PEEK)
   var off: int
@@ -118,7 +120,8 @@ proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
     discard close(0)
     if open(path, O_RDONLY) != 0:
       stderr.write &"{av0}: open(\"{path}\"): {errstr()}\n"; return
-  let decIx = file2ix(path, 0, hdr, off)
+  let decIx0 = file2ix(path, 0, hdr, off)
+  let decIx = if cNL: (if decIx0 < noLossy: decIx0 else: -1) else: decIx0
   if off > 0:                           # Unseekable; fork to re-prepend hdr
     var fds: array[2, cint]
     if pipe(fds) == -1: stderr.write &"{av0}: pipe: {errstr()}\n"; return
