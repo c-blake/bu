@@ -14,11 +14,12 @@ here.  `s/zcat/catz/` is not a bad way to start, though.
 Usage
 =====
 ```
-catz [ -l ] [ -d ] [ -v STDIN_NAME_VAR ] [ FILES [ - ] [ < FILE ] ]
+[CATZ_NOLOSSY=] catz [ -l ] [ -d ] [ -v STDIN_NAME_VAR ] [ FILES [ - ] [ < FILE ] ]
 ```
 
-`catz` prioritizes classifying by magic numbers of encoded files, but can also
-use pathnames if available.  `catz -l` lists how `catz` classifies & exits.[^2]
+`catz` classifies by longest filename extension match if its available & by
+magic numbers if not. (Stacked encodings like `.ps.gz` & `exec`-able dispatch
+mandate this).  `catz -l` lists `catz` classifying data.[^2]
 
 It is easy to say `catz<input.xz` to force extension ignoring.  Conversely, `-v`
 indicates the path for stdin is `$STDIN_NAME_VAR`.  Other paths are available
@@ -31,6 +32,9 @@ deal with the format, .zip files given as paths will have all members catenated,
 while only first members are extracted from unseekable zip inputs. }
 
 A leading "-d" option is ignored for compatibility with GNU `tar -I`.
+
+If `CATZ_NOLOSSY` is set (even to "0"), decoders that merely extract text (html,
+ps, pdf) are blocked & such inputs pass through like `cat`.
 
 A Few Examples
 ==============
