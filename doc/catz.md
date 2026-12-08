@@ -1,5 +1,4 @@
-Motivation
-==========
+# Motivation
 There are many "quality of life" decoders - `zcat`, `bzcat`, `xzcat`, `lz4cat`,
 `zstdcat`, the list goes on.  For each one (aping a pattern established by
 `gzip`) there are "sometimes" variously some subset of `z[fe]*grep`, `zdiff`,
@@ -11,8 +10,7 @@ Briefly, `catz` generalizes `zcat` to many encodings, not merely `gzip`.  Tools
 like `zgrep` are diverse - more or less by definition - and not yet distributed
 here.  `s/zcat/catz/` is not a bad way to start, though.
 
-Usage
-=====
+# Usage
 ```
 [CATZ_NOLOSSY=] catz [ -l ] [ -d ] [ -v STDIN_NAME_VAR ] [ FILES [ - ] [ < FILE ] ]
 ```
@@ -36,8 +34,7 @@ A leading "-d" option is ignored for compatibility with GNU `tar -I`.
 If `CATZ_NOLOSSY` is set (even to "0"), decoders that merely extract text (html,
 ps, pdf) are blocked & such inputs pass through like `cat`.
 
-A Few Examples
-==============
+# Small Examples
 ```sh
 catz a.gz b.bz2 c.xz d.zs > /dev/null
 catz < foo.tar.anyz | tar xpf -
@@ -46,8 +43,7 @@ rg -l --pre=catz pattern /usr/share/man/man?
 etc., etc.
 ```
 
-Implementation Notes
-====================
+# Implementation Notes
 A one-file, seekable-input case allows simple replacement of the `catz` process
 with a decoder process simply using the early bytes to decide dispatch to an
 appropriate decoder exec(2) inheriting the needed file descriptors.  This avoids
@@ -67,8 +63,7 @@ not generally available.  So, unseekable inputs require an IO copy loop to
 replace the magic number bytes.  `catz` forks a new process to do this on a new
 pipe buffer and in this case cannot replace itself with a decoder.
 
-Related Work
-============
+# Related Work
 Simple dispatch via file extension such as what
 [`anycat`](https://github.com/eruffaldi/anycat/blob/master/anycat.sh) does is
 likely a learning exercise in many university courses. So, a file/libmagic-based
