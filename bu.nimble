@@ -1,8 +1,8 @@
 # Package
 version     = "0.19.2"
-author      = "c-blake"
+author      = "Charles Blake"
 description = "B)asic|But-For U)tility Code/Programs (Usually Nim & With Unix/POSIX/Linux Context)"
-license     = "MIT License | https://github.com/c-blake/bu"
+license     = "MIT/ISC"
 binDir      = "bin"
 
 when defined(Windows):

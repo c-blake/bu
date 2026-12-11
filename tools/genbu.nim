@@ -13,6 +13,7 @@ import std/[algorithm, macros, os, strutils, wordwrap]
 
 const
   outDir = "bu_gen"
+  repoUrl = "https://github.com/c-blake/bu"
   linuxOnly = ["dfr"]            # module init reads /proc; stub elsewhere
   delegated = ["vip"]           # curses init at import; exec standalone binary
   utils = @[                    # source paths, relative to the repo root
@@ -405,6 +406,7 @@ macro generate(): untyped =
   if bar >= 0:
     link = lic[bar + 3 .. ^1].strip
     lic = lic[0 ..< bar].strip
+  if link.len == 0: link = repoUrl
   var meta = version & " | " & lic & " | " & author
   if link.len > 0: meta.add " | " & link
   var help = "bu: B)asic|But-For U)tility Code/Programs\n" & meta & "\n\n" &
