@@ -1,8 +1,9 @@
 # Package
 version     = "0.19.2"
-author      = "Charles Blake"
+author      = "c-blake"
 description = "B)asic|But-For U)tility Code/Programs (Usually Nim & With Unix/POSIX/Linux Context)"
-license     = "MIT/ISC"
+license     = "MIT License | https://github.com/c-blake/bu"
+binDir      = "bin"
 
 when defined(Windows):
  bin         = @[
@@ -26,16 +27,16 @@ when defined(Windows):
 # "newest",     # b-time supporting \`find -printf|sort|tail\`
 # "since",      # b-time supporting \`find -Xnewer\`
 # "saft",       # SAve&restore File Times across a command operating on them
-  "bu/tmath",   # Convert/do arithmetic directly upon date & time formats
+  "bu/tmath=tmath",   # Convert/do arithmetic directly upon date & time formats
   "mk1",        # Very fast `make` for many 1-to-1 input-output mappings
 
   "memlat",     # Measure memory latency at various size scales
   "fread",      # Like `cat` but just read data (no writes)
 # "ru",         # Resource Usage measurement { high-res/nicer time(1) }
   "etr",        # e)stimate t)ime r)emaining using subcommands for %done
-  "bu/eve",     # Extreme Value Estimator (*true* max|min of infinite sample)
+  "bu/eve=eve",     # Extreme Value Estimator (*true* max|min of infinite sample)
   "tim",        # Uncertain time comparison via repeated sampling & `eve`
-  "bu/emin",    # tim-compat Min Value Estimator for programs writing own dt's
+  "bu/emin=emin",    # tim-compat Min Value Estimator for programs writing own dt's
   "edplot",     # Generate EDF & its confidence bands files & plot scripts
   "keydowns",   # Assess string complexity in terms of a human cost
 
@@ -47,7 +48,7 @@ when defined(Windows):
   "k1st",       # De-duplicate records by a delimited key field
   "rp",         # A row processor program-generator maybe replacement for AWK
   "crp",        # C row processor program-generator port of `rp`
-  "bu/colSort", # Sort *within* the columns of rows
+  "bu/colSort=colSort", # Sort *within* the columns of rows
   "cstats",     # Preserve Context/Compute Column stats filter
 
   "cfold",      # Context folding (like csplit but to wrap lines)
@@ -84,14 +85,15 @@ when defined(Windows):
   "dirq",       # Kind of its own system-building atom thing
 # "funnel",     # A reliable, record boundary respecting "FIFO funnel"
 # "stripe",     # Run jobs in parallel w/slot key vars/seqNos/shell elision
-  "bu/rs",      # Reservoir Subset/Sampler Of Lines In A File/[T] library
+  "bu/rs=rs",      # Reservoir Subset/Sampler Of Lines In A File/[T] library
   "wgt",        # Weighted random sampler with fancy weighting
-  "bu/zipf",    # Random samples according to Zipf distribution
+  "bu/zipf=zipf",    # Random samples according to Zipf distribution
   "niom",       # nio moments w/hard dep on adix efficient histogram/quantiles
   "ac",         # aped commands with aping rules stored in local file tree
  ]
 else:
  bin         = @[
+  "bu",         # Umbrella multi-call binary (bundles tim, tmath & eve)
   "catz",       # Generalize `zcat` to many encodings, not merely `gzip`
   "ft",         # file typer {i-node type, not file(1)/libmagic(3) type}
   "only",       # file(1)/libmagic tool to emit files whose types match
@@ -112,16 +114,16 @@ else:
   "newest",     # b-time supporting \`find -printf|sort|tail\`
   "since",      # b-time supporting \`find -Xnewer\`
   "saft",       # SAve&restore File Times across a command operating on them
-  "bu/tmath",   # Convert/do arithmetic directly upon date & time formats
+  "bu/tmath=tmath",   # Convert/do arithmetic directly upon date & time formats
   "mk1",        # Very fast `make` for many 1-to-1 input-output mappings
 
   "memlat",     # Measure memory latency at various size scales
   "fread",      # Like `cat` but just read data (no writes)
   "ru",         # Resource Usage measurement { high-res/nicer time(1) }
   "etr",        # e)stimate t)ime r)emaining using subcommands for %done
-  "bu/eve",     # Extreme Value Estimator (*true* max|min of infinite sample)
+  "bu/eve=eve",     # Extreme Value Estimator (*true* max|min of infinite sample)
   "tim",        # Uncertain time comparison via repeated sampling & `eve`
-  "bu/emin",    # tim-compat Min Value Estimator for programs writing own dt's
+  "bu/emin=emin",    # tim-compat Min Value Estimator for programs writing own dt's
   "edplot",     # Generate EDF & its confidence bands files & plot scripts
   "keydowns",   # Assess string complexity in terms of a human cost
 
@@ -133,7 +135,7 @@ else:
   "k1st",       # De-duplicate records by a delimited key field
   "rp",         # A row processor program-generator maybe replacement for AWK
   "crp",        # C row processor program-generator port of `rp`
-  "bu/colSort", # Sort *within* the columns of rows
+  "bu/colSort=colSort", # Sort *within* the columns of rows
   "cstats",     # Preserve Context/Compute Column stats filter
 
   "cfold",      # Context folding (like csplit but to wrap lines)
@@ -170,9 +172,9 @@ else:
   "dirq",       # Kind of its own system-building atom thing
   "funnel",     # A reliable, record boundary respecting "FIFO funnel"
   "stripe",     # Run jobs in parallel w/slot key vars/seqNos/shell elision
-  "bu/rs",      # Reservoir Subset/Sampler Of Lines In A File/[T] library
+  "bu/rs=rs",      # Reservoir Subset/Sampler Of Lines In A File/[T] library
   "wgt",        # Weighted random sampler with fancy weighting
-  "bu/zipf",    # Random samples according to Zipf distribution
+  "bu/zipf=zipf",    # Random samples according to Zipf distribution
   "niom",       # nio moments w/hard dep on adix efficient histogram/quantiles
   "ac",         # aped commands with aping rules stored in local file tree
  ]
@@ -180,3 +182,10 @@ else:
 # Dependencies
 requires "nim >= 2.0.0", "cligen >= 1.12.0",
          "adix >= 0.7.9", "nio >= 0.7.12", "fitl >= 0.6.7", "spfun >= 0.7.7"
+
+task genbu, "Generate bu subcommand modules into bu_gen/":
+  exec "nim c -r --hints:off --warnings:off tools/genbu.nim"
+
+task bu, "Generate bu_gen/ then build the bu multi-call binary":
+  exec "nim c -r --hints:off --warnings:off tools/genbu.nim"
+  exec "nimble build bu"

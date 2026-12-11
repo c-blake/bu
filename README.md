@@ -191,3 +191,20 @@ examples.  I tried to keep the source code scrutable, but also to the point.
 Doc PRs are always welcome.  Though we all try, there is no substitute for
 initial confusion resolving at improving docs).  Some packaging meta-commentary
 is [here](doc/METAPKG.md).
+
+Unified `bu` Binary
+-------------------
+
+`bu` is a multi-call binary wrapping the utilities as subcommands, for example
+`bu tim ...`, `bu tmath julians ...`, or `bu du ...`.  It is generated:
+
+    nimble bu        # generate bu_gen/ and build bin/bu
+
+`tools/genbu.nim` writes one real Nim module per utility into `bu_gen/`, so
+each keeps its original imports and module-level code in its own scope.  To add
+another utility, append its source path to the `utils` array in that generator
+and run `nimble bu` again.  Generated modules are build artifacts and are
+gitignored.  A few utilities are special-cased: `ru` (C-level argc/argv) and
+`dirq` (custom dispatchGen parser) are not wrapped yet, `dfr` is stubbed on
+non-Linux hosts, and `vip` delegates to the standalone `vip` binary because it
+initializes curses at import time.
