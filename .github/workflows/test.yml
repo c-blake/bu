@@ -19,7 +19,7 @@ jobs:
           - os: ubuntu-latest
             arch: x86_64
             nim-version: 'stable'
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             nim-version: 'stable'
           - os: macos-15-intel
