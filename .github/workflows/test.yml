@@ -42,7 +42,13 @@ jobs:
         with:
           nim-version: ${{ matrix.nim-version }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble genbu
+        shell: bash
       - run: nimble install -Y $NIM_PASSL
+        shell: bash
+      - run: nimble build bu $NIM_PASSL
+        shell: bash
+      - run: ./bin/bu --version
         shell: bash
       - run: nimble test $NIM_PASSL
         shell: bash

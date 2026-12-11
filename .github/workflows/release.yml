@@ -51,6 +51,8 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       
       - run: nimble install -y --depsOnly
+      - run: nimble genbu
+        shell: bash
       - run: nimble build -d:release --out:./bin/ -y $NIM_PASSL
         shell: bash
 
@@ -66,8 +68,7 @@ jobs:
             cp bin/*.exe LICENSE README.md "dist/$assets/"
             (cd dist && 7z a "$assets.zip" "$assets")
           else
-            find . -maxdepth 1 -type f -perm -u+x -exec cp {} "dist/$assets/" \;
-            find ./bu -maxdepth 1 -type f -perm -u+x -exec cp {} "dist/$assets/" \;
+            find ./bin -maxdepth 1 -type f -perm -u+x -exec cp {} "dist/$assets/" \;
             cp LICENSE README.md "dist/$assets/"
             (cd dist && tar czf "$assets.tar.gz" "$assets")
           fi
