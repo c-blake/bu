@@ -51,7 +51,7 @@ const
       @["holes", "fsids", "chom", "thermctl", "pid2", "sr"]),
     ("Terminal/Rich Text Handling",
       @["vip", "noc", "tw", "tslice", "tattr", "wsz"]),
-    ("Miscellaneous/Islands Unto Themselves",
+    ("Miscellaneous",
       @["noa", "okpaths", "zeh", "nrel", "funnel", "stripe", "rs", "wgt",
         "zipf", "niom", "ac"]),
   ]
