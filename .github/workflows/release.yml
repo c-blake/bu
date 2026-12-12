@@ -14,7 +14,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             arch: x86_64
           - os: macos-15
             arch: arm64
@@ -27,12 +27,19 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           if [[ "${{ matrix.arch }}" == "x86_64" ]]; then
-            /usr/local/bin/brew install openssl
+            /usr/local/bin/brew install openssl pcre
             echo "NIM_PASSL=--passL:-L/usr/local/opt/openssl@3/lib" >> $GITHUB_ENV
           else
-            brew install openssl
+            brew install openssl pcre
             echo "NIM_PASSL=--passL:-L$(brew --prefix openssl@3)/lib" >> $GITHUB_ENV
           fi
+
+      - name: Install PCRE (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpcre3 libpcre3-dev
+          echo "NIM_PCRE_STATIC=-d:usePcreHeader --passL:/usr/lib/x86_64-linux-gnu/libpcre.a" >> $GITHUB_ENV
 
       - name: Cache nimble
         id: cache-nimble
@@ -53,8 +60,14 @@ jobs:
       - run: nimble install -y --depsOnly
       - run: nimble genbu
         shell: bash
-      - run: nimble build -d:release --out:./bin/ -y $NIM_PASSL
+      - run: nimble build -d:release --out:./bin/ -y $NIM_PASSL $NIM_PCRE_STATIC
         shell: bash
+
+      - name: Smoke-test bu (incl. a PCRE/regex path)
+        shell: bash
+        run: |
+          ./bin/bu --version
+          printf 'a1\nb2\n' | ./bin/bu cfold '[0-9]'
 
       - name: Create artifact
         shell: bash

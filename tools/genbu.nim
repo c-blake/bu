@@ -32,6 +32,29 @@ const
     # "dirq",                     # custom dispatchGen/setByParse CLI; TODO
     "funnel", "stripe", "bu/rs", "wgt", "bu/zipf", "niom", "ac",
   ]
+  categories = [                  # help/`buCommands` order, by README heading
+    ("File Typology (What/Whether)",
+      @["ft", "only", "fkindc", "notIn", "catz"]),
+    ("Space Management (How Much/Where)",
+      @["dfr", "lncs", "du", "rr", "dups", "fpr", "mova"]),
+    ("File Time Related (When)",
+      @["cbtm", "dirt", "fage", "newest", "since", "saft", "tmath", "mk1"]),
+    ("Benchmarking Related Utilities (How Long)",
+      @["memlat", "fread", "etr", "eve", "tim", "emin", "edplot", "keydowns"]),
+    ("Row/Column/Text Table Things",
+      @["align", "flow", "tails", "cols", "adorn", "k1st", "rp", "crp",
+        "colSort", "cstats"]),
+    ("Freeform Text Things",
+      @["cfold", "unfold", "ww", "widths", "jointr", "ndelta", "nLoc", "tmpls"]),
+    ("Pipeline Calculation Tools", @["topn", "oft", "uce"]),
+    ("System Administration on Unix/POSIX/Linux",
+      @["holes", "fsids", "chom", "thermctl", "pid2", "sr"]),
+    ("Terminal/Rich Text Handling",
+      @["vip", "noc", "tw", "tslice", "tattr", "wsz"]),
+    ("Miscellaneous/Islands Unto Themselves",
+      @["noa", "okpaths", "zeh", "nrel", "funnel", "stripe", "rs", "wgt",
+        "zipf", "niom", "ac"]),
+  ]
 
 # ------------------------- compile-time helpers -------------------------
 proc stmtsOf(n: NimNode): seq[NimNode] {.compileTime.} =
@@ -101,6 +124,24 @@ proc findDispatchStmt(n: NimNode): NimNode {.compileTime.} =
   for k in n:
     let r = findDispatchStmt(k)
     if r != nil: result = r
+
+proc categoryOf(cmd: string): string {.compileTime.} =
+  ## Heading of the `categories` group holding `cmd`, or "" if none.
+  for (title, cmds) in categories:
+    for c in cmds:
+      if c == cmd: return title
+
+proc orderByCategory(rows: seq[(string, string)]): seq[(string, string)]
+    {.compileTime.} =
+  ## Put `rows` in `categories` order; append any command without a group.
+  var seen: seq[string]
+  for (_, cmds) in categories:
+    for c in cmds:
+      for (nm, ds) in rows:
+        if nm == c and nm notin seen:
+          result.add (nm, ds); seen.add nm
+  for (nm, ds) in rows:
+    if nm notin seen: result.add (nm, ds)
 
 proc seqOfString(): NimNode {.compileTime.} =
   newTree(nnkBracketExpr, ident "seq", ident "string")
@@ -367,20 +408,13 @@ macro generate(): untyped =
       moduleSrc = header & dispatchPreamble(cmd, moduleDocText(top)) & "\n" &
                   bodySrc
     else:
-      var imps, body: seq[NimNode]
-      collectManual(top, imps, body)
-      var all = newStmtList()
-      for s in body: all.add s
-      let selfQual = not definesName(all, cmd)
-      var runBody = newStmtList()
-      for s in body:
-        let x = if selfQual: stripSelfQual(s, cmd) else: s
-        runBody.add rewriteArgs(x, cmd, ident "args")
-      let run = newProc(newTree(nnkPostfix, ident"*", ident "buRun"),
-        [newEmptyNode(), newIdentDefs(ident "args", seqOfString())], runBody)
-      let imp = newStmtList()
-      for s in imps: imp.add s
-      moduleSrc = header & "\n" & imp.repr & "\n\n" & run.repr & "\n"
+      # Script-style utility: splice its top-level code into `buRun` at compile
+      # time.  `repr` cannot be used here: compiler renderTree writes an
+      # `nnkStmtListExpr` (Nim's inline `(a; b)` form) back as a bare statement
+      # list, so constructs like `if (x = f(); x)` no longer parse.  See
+      # tools/splice.nim.
+      moduleSrc = header & "\nimport tools/splice\n\n" &
+                  "buModule(" & escape(u & ".nim") & ", " & escape(cmd) & ")\n"
     emit(outDir / (modName & ".nim"), moduleSrc)
     imports.add "import ./" & modName
     var desc = binDesc(descs, u)
@@ -390,7 +424,7 @@ macro generate(): untyped =
     cases.add "  of " & escape(cmd) & ": " & modName & ".buRun(args); true"
     inc generated
 
-  rows.sort(proc(a, b: (string, string)): int = cmp(a[0], b[0]))
+  rows = orderByCategory(rows)
   cases.sort()
 
   # Build the top-level help/usage text here so cligen can serve it as a usage
@@ -410,12 +444,18 @@ macro generate(): untyped =
   var meta = version & " | " & lic & " | " & author
   if link.len > 0: meta.add " | " & link
   var help = "bu: B)asic|But-For U)tility Code/Programs\n" & meta & "\n\n" &
-             "Usage: bu {SUBCMD} [subcommand-opts & args]\nSubcommands:\n"
+             "Usage: bu {SUBCMD} [subcommand-opts & args]\n\nSubcommands:\n"
   const nameCol = 9
   const maxWidth = 80
   let indent = repeat(' ', 2 + nameCol)
   let descW = max(20, maxWidth - indent.len)
+  var lastCat = ""
   for (nm, ds) in rows:
+    var cat = categoryOf(nm)
+    if cat.len == 0: cat = "Other"
+    if cat != lastCat:                  # one label per category, like a header
+      help.add "\n" & cat & ":\n"
+      lastCat = cat
     let lines = wrapWords(ds, descW, splitLongWords = false).splitLines
     help.add "  " & nm.alignLeft(nameCol) & lines[0] & "\n"
     for i in 1 ..< lines.len:
