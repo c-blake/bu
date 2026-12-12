@@ -31,19 +31,12 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           if [[ "${{ matrix.arch }}" == "x86_64" ]]; then
-            /usr/local/bin/brew install openssl pcre
+            /usr/local/bin/brew install openssl
             echo "NIM_PASSL=--passL:-L/usr/local/opt/openssl@3/lib" >> $GITHUB_ENV
           else
-            brew install openssl pcre
+            brew install openssl
             echo "NIM_PASSL=--passL:-L$(brew --prefix openssl@3)/lib" >> $GITHUB_ENV
           fi
-
-      - name: Install PCRE (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libpcre2-dev
-          echo "NIM_PCRE_STATIC=-d:usePcreHeader --passL:/usr/lib/x86_64-linux-gnu/libpcre.a" >> $GITHUB_ENV
 
       - uses: jiro4989/setup-nim-action@v1
         with:
@@ -51,11 +44,9 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble genbu
         shell: bash
-      - run: nimble install -Y $NIM_PASSL $NIM_PCRE_STATIC
+      - run: nimble install -Y $NIM_PASSL
         shell: bash
-      - run: nimble build bu $NIM_PASSL $NIM_PCRE_STATIC
+      - run: nimble build bu $NIM_PASSL
         shell: bash
-      - run: ./bin/bu --version
-        shell: bash
-      - run: nimble test $NIM_PASSL $NIM_PCRE_STATIC
+      - run: nimble test $NIM_PASSL
         shell: bash
