@@ -42,7 +42,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libpcre3 libpcre3-dev
+          sudo apt-get install -y libpcre2-dev
           echo "NIM_PCRE_STATIC=-d:usePcreHeader --passL:/usr/lib/x86_64-linux-gnu/libpcre.a" >> $GITHUB_ENV
 
       - uses: jiro4989/setup-nim-action@v1
