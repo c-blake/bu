@@ -36,9 +36,9 @@ https://github.com/c-blake/cligen/wiki/Example-Config-File).
 as shown.  A `'/'` in `{program}` bypasses both configured `path=` directories
 and `$PATH` lookup.
 
-`cns` exec(2)s the subcommand, replacing itself: no `cns` process lingers, and
-signals, tty and exit status are the subcommand's own.  `cns` itself exits 1 on
-a usage error, 2 on a config error, and 127 if the program isn't found.
+`cns` exec(2)s the subcommand, replacing itself:[^0] no `cns` process lingers,
+and signals, tty and exit status are the subcommand's own.  `cns` itself exits 1
+on a usage error, 2 on a config error, and 127 if the program isn't found.
 
 # Example: Configuring for bu/ itself
 ```sh
@@ -86,13 +86,14 @@ quite right:
 
 Tool            |Registry  |How it compares
 ----------------|----------|--------------------------------------------------
-subcommander[^2]|NS.d/     |NS looks for symLn NS, .NSrc & NS.d/ near the symLn
+subcommander[^2]|NS.d/     |NS looks for symLn NS, NS.d/ near symLn & ~/.NSrc
 jan (Rust)[^3]  |YAML tree |Exec,Argv,Aliases&Help; jan use picks tree, not `$0`
 sub[^4]         |libexec/  |Help; Symlinks provide aliases
 ahoy[^5]        |.ahoy.yml |Help&Aliases; runs by `bash -c` by default
 sd (Zsh)[^6]    |~/sd/ tree|Help&Completion; Using `$0` only unimplemented idea
 just[^7]        |justfile  |(maybe `env -S`)-shebang=>file itself nmCmd w/--list
 
+[^0]: Only on POSIX - on Windows it waits for a kid to die
 [^1]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
 says it's needed to ensure a specific executable is invoked, given the
 precedence of shell built-ins & functions ([Command Search](
@@ -105,7 +106,5 @@ rule, except for names beginning with `/`, `./` or `../`.
 [^3]: https://docs.rs/jan-cli/latest/jan_cli
 [^4]: https://github.com/basecamp/sub or https://github.com/qrush/sub
 [^5]: https://github.com/ahoy-cli/ahoy
-[^6]: https://github.com/ianthehenry/sd |maybe https://github.com/ianthehenry/sd
-(more a script-directory command navigator)
-[^7]: https://just.systems/man/en/
-(more a recipe runner that could be abused)
+[^6]: https://github.com/ianthehenry/sd (more a script-directory cmd navigator)
+[^7]: https://just.systems/man/en/ (more a recipe runner that could be abused)
