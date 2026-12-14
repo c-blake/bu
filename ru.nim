@@ -18,7 +18,7 @@ let ofd = getEnv("O", "2").parseInt
 
 var fWrap, fH, fTm, fIO, fSwSh, fComm, fPlain, fUnWrp: bool #Flags: See below
 const use = """Usage:
-  ru [-whatiscpu] <prog> [prog args...]
+  O=2 RU= ru [-whatiscpu] <prog> [prog args...]
 No options => as if -hit; else selected subset.  Flags all in arg 1 & mean:
   w  w)rapped output without row labels (to get fields by row, e.g. grep)
   h  h)uman readable formats with (h)our:minute:seconds, MiB, etc. units
@@ -30,9 +30,9 @@ No options => as if -hit; else selected subset.  Flags all in arg 1 & mean:
   p  p)lain output (no ANSI SGR color escapes)
   u  u)nwrapped output with field labels (to get fields by column, e.g. awk)
 `man getrusage` | `man time` give more details on the various stats this small
-Nim program can print.  You can put options in the `RU` environment variable.
-Compared to time(1), this is higher precision with more controlled units.
-EnVar $O = output file descriptor, 2 by default."""
+Nim program can print.  You can put options in EnVar `$RU`.  This is higher
+precision with a more categorical interface compared to time(1). EnVar $O=output
+file descriptor, 2 by default."""
 
 proc parseArg(arg1: string) =
   fWrap  = 'w' in arg1
