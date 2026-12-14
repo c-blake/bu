@@ -89,6 +89,7 @@ when defined(Windows):
   "bu/zipf",    # Random samples according to Zipf distribution
   "niom",       # nio moments w/hard dep on adix efficient histogram/quantiles
   "ac",         # aped commands with aping rules stored in local file tree
+  "cns",        # command-namespaces multi-cmd dispatch from simple cfg files
  ]
 else:
  bin         = @[
@@ -175,6 +176,7 @@ else:
   "bu/zipf",    # Random samples according to Zipf distribution
   "niom",       # nio moments w/hard dep on adix efficient histogram/quantiles
   "ac",         # aped commands with aping rules stored in local file tree
+  "cns",        # command-namespaces multi-cmd dispatch from simple cfg files
  ]
 
 # Dependencies

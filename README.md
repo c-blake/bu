@@ -178,6 +178,8 @@ only tools, but some may be more cross-platform.
 
 [ac - aped commands with aping rules stored in local file tree](doc/ac.md)
 
+[cns - command-namespaces multi-cmd dispatch from simple cfg files](doc/cns.md)
+
 Meta-Commentary
 ---------------
 

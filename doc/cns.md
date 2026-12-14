@@ -1,0 +1,111 @@
+# Command Namespaces (`cns`)
+`cns` was motivated by [bu issue 13](https://github.com/c-blake/bu/issues/13):
+how can a collection of independently executable programs be conveniently
+exposed under one command namespace that also aids discoverability if there are
+many such commands?  Many workarounds exist (see Related Work) with various
+trade-offs.  If you like an existing one, have at it.  The `cns` answer is a
+simple, config-file-driven multi-command dispatcher -- essentially a dynamically
+reconfigurable namespace maker with help generation & dispatch to separately
+executable programs, rather than a framework for implementing subcommands.
+
+# Usage
+Can be run either by `{[/../bin/]NS -> cns} subCommand` where the namespace
+stub, `NS` is taken from the `argv[0]` under which `cns` itself is run or by
+`cns NS subCommand` (the latter if installing under a hard/symbolic
+link/whole file copy is a problem for you).
+
+`NS` specifies a file `${XDG_CONFIG_HOME-$HOME/.config}/cns/NS[.ini]` (or
+`/etc/cns/NS[.ini]`, first wins) with format like:
+```
+doc  = """*bu*: *B*)asic | *B*)ut-For *U*)tility Programs"""
+path = "~/libexec/bu/"          # Try this dir first..
+path = "/usr/local/bin/foo/"    # ..then this dir, then $PATH
+["Benchmarking (How Long)"]     # help group header; quote if has ()&+ etc.
+tm   = "{tim}Uncertain time comparison via repeated sampling & `eve`"
+```
+Then `bu tm` runs `tim`.  When you run just *NS* (e.g. just `bu` in the above
+eg.), you get a dump of descriptions with optional group headers.  (`NS -h` or
+`NS --help` or `NS help` all produce this same message.)
+
+Each `key` in `key = "[{program}]description"` is matched to style-insensitive
+unique prefixes (e.g. `bu t` works if unambiguous).  `doc` & descriptions go
+through `clCfg.render` which uses [`cligen` color configuration](
+https://github.com/c-blake/cligen/wiki/Example-Config-File).
+
+`program` defaults to be `key` but can be overridden inline in the description
+as shown.  A `'/'` in `{program}` bypasses both configured `path=` directories
+and `$PATH` lookup.
+
+`cns` exec(2)s the subcommand, replacing itself: no `cns` process lingers, and
+signals, tty and exit status are the subcommand's own.  `cns` itself exits 1 on
+a usage error, 2 on a config error, and 127 if the program isn't found.
+
+# Example: Configuring for bu/ itself
+```sh
+r=${XDG_CONFIG_HOME-$HOME/.config}/cns
+mkdir -p "$r"
+(echo 'doc = """*bu*: *B*)asic | *B*)ut-For *U*)tility Programs""" '
+ awk '/^#/{ sub(/^#+ */, ""); print "[\"" $0 "\"]" }
+     /^\[/{ sub(/^\[(bu\/)?/, ""); sub(/\]\([^)]*\) *$/, "")
+            gsub(/\\`/, "`"); gsub(/"/, "\\\""); sub(/ *- */, " = \"")
+            print $0 "\"" }' < README.md) > "$r"/bu
+```
+You may be able to run this by piping the output of this to a shell:
+`sed -n '/cns$/,/bu$/p' < doc/cns.md #| sh`
+
+# Related Work
+The motivating problem is particularly sad for collections of small, independent
+utilities.  Their names can be short & mnemonic within their own collection
+without global uniqueness.  `$PATH` order can select among collisions, and tools
+like `direnv` or `nix shell` switch `$PATH` per context, but a caller wanting 2+
+`tim`s at once must disambiguate somehow - prefix, suffix, infix, etc.
+
+Prefixing everything (via aliases/shell functions/wrappers/etc.) like `ns-tim`
+is one way, but sacrifices brevity (sort of).  `setopt path_dirs` in `Zsh`
+allows old-style directory-qualified names (like `mh/inc` from a `/usr/bin/mh/`
+sub-tree), while users can selectively add `/usr/bin/mh/` to their `PATH` --
+basically an `ns/` prefix notation.  This is a simple, easy arrangement, but
+sadly avoiding shell footguns seemed a higher POSIX priority.[^1]
+
+Beyond `"ns-"` & `"ns/"` lies `"ns "`.  Well known multi-call programs like
+[BusyBox](https://www.busybox.net/) & generators like OpenBSD
+[`crunchgen`](https://man.openbsd.org/crunchgen.8) relate but are configured at
+build-time.  These are also space-saving focused as shown by their use of
+symlink farms to alias the multi-command back to its unqualified form ("dual" to
+the qualification `cns` provides).  While saving on space, linking into a
+monolithic file adds constraints of both buildability & existence.  Meanwhile
+`cns` does not even need subcommands to be installed on a system unless they are
+run (again, trade-offs, e.g. help dumping does not verify existence).  Parsing a
+small file at runtime is unlikely to cost much compared with an extra
+[`exec*(2)`](https://man7.org/linux/man-pages/man3/exec.3.html) which seems
+necessary for full generality.  `git` goes further often allowing *either* `git
+foo` or `git-foo`.
+
+There are also some fairly close problem-adjacent tools, none of which seemed
+quite right:
+
+Tool            |Registry  |How it compares
+----------------|----------|--------------------------------------------------
+subcommander[^2]|NS.d/     |NS looks for symLn NS, .NSrc & NS.d/ near the symLn
+jan (Rust)[^3]  |YAML tree |Exec,Argv,Aliases&Help; jan use picks tree, not `$0`
+sub[^4]         |libexec/  |Help; Symlinks provide aliases
+ahoy[^5]        |.ahoy.yml |Help&Aliases; runs by `bash -c` by default
+sd (Zsh)[^6]    |~/sd/ tree|Help&Completion; Using `$0` only unimplemented idea
+just[^7]        |justfile  |(maybe `env -S`)-shebang=>file itself nmCmd w/--list
+
+[^1]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
+says it's needed to ensure a specific executable is invoked, given the
+precedence of shell built-ins & functions ([Command Search](
+https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).
+Treating PATH entries as simple string prefixes for executable paths is an old,
+simpler model, but (with PATH entries lacking trailing /s) it permits various
+kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` explicitly relaxes the slash
+rule, except for names beginning with `/`, `./` or `../`.
+[^2]: https://github.com/woodworker/subcommander
+[^3]: https://docs.rs/jan-cli/latest/jan_cli
+[^4]: https://github.com/basecamp/sub or https://github.com/qrush/sub
+[^5]: https://github.com/ahoy-cli/ahoy
+[^6]: https://github.com/ianthehenry/sd |maybe https://github.com/ianthehenry/sd
+(more a script-directory command navigator)
+[^7]: https://just.systems/man/en/
+(more a recipe runner that could be abused)
