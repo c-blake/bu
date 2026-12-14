@@ -53,6 +53,43 @@ mkdir -p "$r"
 You may be able to run this by piping the output of this to a shell:
 `sed -n '/cns$/,/bu$/p' < doc/cns.md #| sh`
 
+# Example: Zsh Completion
+
+You can maybe just put this into some _cns file.
+```zsh
+#compdef cns bu
+local cD=${XDG_CONFIG_HOME:-$HOME/.config}/cns nsIx=2 cmdIx cf ns=${words[2]}
+
+[[ ${words[1]:t} == cns ]] || nsIx=1 # Call via NS symLn
+((cmdIx = nsIx + 1))
+ns=${words[nsIx]}
+
+((nsIx==2 && CURRENT==2)) && { # Complete NS names: cns <TAB>
+  local -aU names; local f
+  for f in "$cD"/*(N-.); do names+=( "${f:t:r}" ); done
+  _describe 'namespace' names
+  return; }
+
+cf=$cD/$ns                     # Find namespace configuration
+[[ -f $cf ]] || cf=$cf.ini
+[[ -f $cf ]] || return 1
+
+((CURRENT==cmdIx)) && {        # Complete command names with descriptions
+  local -a cmds=( "${(@f)$(awk -F= 'NF >= 2 {   # NOT A FULL .INI PARSER
+    k = $1; v = substr($0, index($0, "=") + 1)
+    gsub(/^[[:space:]]+|[[:space:]]+$/, "", k)
+    gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
+    sub(/^"/, "", v); sub(/"$/, "", v)
+    sub(/^\{[^}]*\}/, "", v)
+    if (k != "doc" && k != "path") print k ":" v }' "$cf")}" )
+  _describe 'subcommand' cmds
+  return; }
+
+shift words $((cmdIx - 1))     # Delegate arg complete to actual command
+((CURRENT -= cmdIx - 1))
+_normal
+```
+
 # Related Work
 The motivating problem is particularly sad for collections of small, independent
 utilities.  Their names can be short & mnemonic within their own collection
