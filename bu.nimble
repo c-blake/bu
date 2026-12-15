@@ -182,3 +182,41 @@ else:
 # Dependencies
 requires "nim >= 2.0.0", "cligen >= 1.12.0",
          "adix >= 0.7.9", "nio >= 0.7.12", "fitl >= 0.6.7", "spfun >= 0.7.7"
+
+installFiles = @["README.md"]
+import std/[os, strutils]
+after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
+  if (let base = "CNS".getEnv("bu"); base.len > 0):
+    let all = "CNS_ALL_BU".existsEnv
+    var have: seq[string]                # `bin` mixes "x" & "bu/x" spellings
+    var dropped = 0
+    if not all:
+      for b in bin: have.add b.splitFile.name
+    var o = "# .INI-style file for `cns` in https://github.com/c-blake/bu/\n"
+    o.add "doc = \"\"\"*bu*: *B*)asic | *B*)ut-For *U*)tility Programs\"\"\"\n"
+    for ln in readFile("README.md").splitLines: # potato parser for README.md
+      if ln.len > 2:
+        if ln.startsWith("# "): o.add "[\""; o.add ln[2..^1]; o.add "\"]\n"
+        if ln.startsWith("["):
+          if (let eoa = ln.find("]("); eoa != -1):        # End Of Anchor text
+            if (let fs = ln[1..<eoa].split(" - "); fs.len == 2):  # 2 fields
+              let key = fs[0].splitFile.name
+              if all or key in have:
+                o.add key; o.add " = \""
+                o.add fs[1].multiReplace({"\\`":"`", "\\":"\\\\", "\"":"\\\""})
+                o.add "\"\n"
+              else: inc dropped
+    let cD = getConfigDir()/"cns"
+    var cf = cD/base
+    var n  = 0
+    while cf.fileExists:                    # stop re-install from littering
+      if readFile(cf) == o: break           # identical copy already exists
+      inc n; cf = cD/base & "." & $n
+    if not cf.fileExists:
+      if not cD.dirExists: mkDir cD
+      cf.writeFile o
+      echo "bu: CNS=",base," made ",cf," { CNS=\"\" blocks }"
+      if dropped > 0:
+        echo "bu: omitted ",dropped," entries not in `bin`; Set CNS_ALL_BU to keep"
+  else: echo "bu: CNS=\"\": Not installing \"cns/bu\"."
+# rmFile "README.md"    # nimble prompts; Sigh:Not meant for non-interactive use
