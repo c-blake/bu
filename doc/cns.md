@@ -55,7 +55,7 @@ You may be able to run this by piping the output of this to a shell:
 
 Similar code is in `bu.nimble` run in the after install hook unless you opt-out
 with, e.g. `CNS= nimble install bu`.  To avoid clobbering possibly user-edited
-data, the default install may make `bu.1`, `bu.2`, etc. as `README.md` evolves.
+data, the default install may make `bu.1`, `bu.2`, etc. as `README.md` evolves
 which may then require manual clean-up.  NOTE: The installer *DOES NOT* `ln -s
 $(command -v cns) $HOME/bin/bu` since `~/bin` is not a universal convention.
 You will need to do that once manually if you want to run things as `bu tim ...`
