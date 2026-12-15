@@ -1,5 +1,5 @@
 import std/[os, posix, tables, sets, strformat, strutils],
-       cligen, cligen/[sysUt, humanUt]
+       cligen, cligen/[osUt, sysUt, humanUt]
 when not declared(stdout): import std/[syncio, formatfloat]
 proc er(a: varargs[string, `$`]) = stderr.write(a); stderr.write("\n") #alias
 
@@ -31,23 +31,17 @@ proc on(f: float): string =
 
 var devNmOf = initTable[string, string]()
 var devLenMx = len("Filesystem")  # max over ALL MOUNTED, no matter what printed
-proc parseMount(mt: string): seq[tuple[devNm, mntPt, fsType: string]] =
-  var i = 0
-  for line in lines(open(mt)):
-    inc i
-    let cols = split(line, ' ')
-    if cols.len != 6:
-      er mt, ":", i, " - badly formatted line"
-      continue
-    result.add((cols[0], cols[1], cols[2]))
-    devLenMx = max(devLenMx, cols[0].len)
-    devNmOf[cols[1]] = cols[0]
-let mtab = parseMount(getEnv("MTAB", "/proc/mounts"))
+proc getMounts(): seq[tuple[devNm, mntPt, fsType: string]] =
+  for (dev, mPt, fsT) in mounted():
+    result.add (dev, mPt, fsT)
+    devLenMx = devLenMx.max(dev.len)
+    devNmOf[mPt] = dev
+let mtab = getMounts()
 
 proc pct(f: float): string = fmt"{f * 100.0:5.2f} "
 
 var didHeader = false                   # Guard to only print header once.
-proc outputRow(mp: string, sf: Statvfs, unit: float, plain=false, avl=0.0): int=
+proc outputRow(mp: string, fi: FsInfo, unit: float, plain=false, avl=0.0): int =
   proc o(a: varargs[string, `$`]) = stdout.write(a)
   if not didHeader:
     didHeader = true                    # Output column headers (once)
@@ -55,19 +49,19 @@ proc outputRow(mp: string, sf: Statvfs, unit: float, plain=false, avl=0.0): int=
     o alignLeft("Filesystem", devLenMx + 1)
     o fmt"""{"Total":>8} {"Used":>8} {"Avail":>8} {"Use%":>5} {"IUse%":>5}"""
     o " MntOn", (if plain: "" else: textAttrOff), "\n"
-  let used = float(sf.f_blocks - sf.f_bfree)    # Output disk free stats
+  let used = float(fi.bTotal - fi.bFree)    # Output disk free stats
   if not plain:
-    o on(if int(sf.f_blocks)>0: used / float(sf.f_blocks) else: 0.0)
+    o on(if fi.bTotal.int > 0: used/fi.bTotal.float else: 0.0)
   o alignLeft(devNmOf[mp], devLenMx + 1)
-  o fmt"{float(sf.f_blocks * sf.f_bsize) / unit:8.2f} "
-  o fmt"{used * float(sf.f_bsize) / unit:8.2f} "
-  o fmt"{float(sf.f_bavail * sf.f_bsize) / unit:8.2f} "
-  if int(sf.f_blocks)>0: o pct(used / float(sf.f_blocks))
+  o fmt"{float(fi.bTotal*fi.bSize) / unit:8.2f} "
+  o fmt"{used*fi.bSize.float       / unit:8.2f} "
+  o fmt"{float(fi.bAvail*fi.bSize) / unit:8.2f} "
+  if fi.bTotal.int > 0: o pct(used/fi.bTotal.float)
   else: o "    - "
-  if int(sf.f_files)>0: o pct(float(sf.f_files - sf.f_ffree)/float(sf.f_files))
+  if fi.files.int > 0: o pct(float(fi.files - fi.fFree)/fi.files.float)
   else: o "    - "
   o mp, (if plain: "" else: textAttrOff), "\n"
-  if avl == 0.0 or 100.0 * (1.0 - used / float(sf.f_blocks)) > avl: 0 else: 1
+  if avl == 0.0 or 100.0*(1.0 - used/fi.bTotal.float) > avl: 0 else: 1
 
 proc filter(devs: seq[string], fs: seq[string]): seq[string] =
   devLenMx = len("Filesystem")          # Shrink devLenMx based on filtration
@@ -89,13 +83,14 @@ proc dfr(devs = @["cgroup_root"], fs = @["devtmpfs"], unit=float(1 shl 30),
          pseudo=false, avail=0.0, Dups=false, colors: seq[string] = @[],
          color: seq[string] = @[], plain=false, paths: seq[string]): int =
   ## Print disk free stats for paths in user-specified units (GiB by default).
-  var did = initHashSet[int]()          # did,st to suppress dups/bind mts
+  when defined windows: (var did = initHashSet[string]()) # Suppress Dup/bindMts
+  else                : (var did = initHashSet[int]())
   let plain = plain or existsEnv("NO_COLOR")
   if not plain:
     colors.textAttrRegisterAliases      # colors => registered aliases
     color.parseColor
   var st: Stat                          # NOTE: THIS LOOP IS 1-PASS (both stat/
-  var sf: Statvfs                       #       statvfs can hang on NFS/etc.)
+  var fi: FsInfo                        #       statvfs can hang on NFS/etc.)
   for path in (if paths.len > 0: paths else: filter(devs, fs)):
     var rp: string                      # Fully symlink-resolved path
     try:
@@ -108,15 +103,19 @@ proc dfr(devs = @["cgroup_root"], fs = @["devtmpfs"], unit=float(1 shl 30),
       if stat(mp.cstring, st) < 0:
         er "dfr: stat(\"", mp, "\"): ", osErrorMsg(osLastError())
         continue
-      if int(st.st_dev) in did:
-        continue                        # Suppress duplicates from mtab
-      did.incl int(st.st_dev)
-    if statvfs(mp.cstring, sf) < 0:
-      er "dfr: statvfs(\"", mp, "\"): ", osErrorMsg(osLastError())
-      continue
-    if paths.len == 0 and not pseudo and sf.f_blocks == 0:
+      when defined windows:
+        if (let dn = devNmOf[mp]; dn notin did): did.incl dn
+        else: continue                  # Suppress duplicates from mtab by name
+      else:
+        if (let dn = st.st_dev.int; dn notin did): did.incl dn
+        else: continue                  # Suppress duplicates from mtab by numb
+    try   : fi = mp.getFsInfo
+    except: er "dfr: FsInfo(\"", mp, "\"): ", osLastError().osErrorMsg; continue
+    when defined windows:
+      if paths.len == 0 and not pseudo and (mp.len < 2 or mp[1] != ':'): continue
+    if paths.len == 0 and not pseudo and fi.bTotal == 0:
       continue                          # Suppress pseudo FSes (unless listed)
-    result += outputRow(mp, sf, unit, plain, avail)
+    result += outputRow(mp, fi, unit, plain, avail)
 
 include cligen/mergeCfgEnv
 dispatch dfr, short = {"pseudo": 's', "color": 'c'},
