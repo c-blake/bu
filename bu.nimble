@@ -180,7 +180,7 @@ else:
  ]
 
 # Dependencies
-requires "nim >= 2.0.0", "cligen >= 1.13.0",
+requires "nim >= 2.0.0", "cligen >= 1.13.1",
          "adix >= 0.7.9", "nio >= 0.7.12", "fitl >= 0.6.7", "spfun >= 0.7.7"
 
 installFiles = @["README.md"]
