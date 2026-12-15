@@ -12,7 +12,7 @@ when defined(Windows):
 # "fkindc",     # file(1)/libmagic tool to histogram file types
   "notIn",      # Helper to manage semi-mirrored file trees
 
-# "dfr",        # d)isk fr)ee; `df` with color coding & modern defaults
+  "dfr",        # d)isk fr)ee; `df` with color coding & modern defaults
 # "lncs",       # analyze a file tree for hard link structure
 # "du",         # Slight improvement on GNU du
 # "rr",         # Mostly a short alias for rm -rf but also faster
