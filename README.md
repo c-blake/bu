@@ -136,7 +136,7 @@ only tools, but some may be more cross-platform.
 
 [pid2 - Wrap Linux process PID table to first past target](doc/pid2.md)
 
-[sr - System Request Key - rapidly act on Linux systems](doc/sr.md)
+[sr - System Request Key: rapidly act on Linux systems](doc/sr.md)
 
 # Terminal/Rich Text Handling
 
@@ -168,7 +168,7 @@ only tools, but some may be more cross-platform.
 
 [stripe - Run jobs in parallel w/slot key vars/seqNos/shell elision](doc/stripe.md)
 
-[bu/rs- Reservoir Subset/Sampler Of Lines In A File/[T] library](doc/rs.md)
+[bu/rs - Reservoir Subset/Sampler Of Lines In A File/[T] library](doc/rs.md)
 
 [wgt - Weighted random sampler with fancy weighting](doc/wgt.md)
 
