@@ -8,7 +8,7 @@ proc get(times: var seq[Time], paths: seq[MSlice], keep=false) =
   times.setLen paths.len
   when defined linux:
     when defined(batch) and not defined(android):          #-d:batch => @c-blake
-      const BAT = getEnv("BAT") & "/include/linux/batch.h" #.. batch in $BAT
+      const BAT = getEnv("BAT", "linux/batch.h")           #.. batch in $BAT|sys
       type SysCall {.importc: "syscall_t", header: BAT.} =
         object
           nr, jumpFail,jump0,jumpPos: cshort  # callNo,jmpFor:-4096<r<0,r==0,r>0
