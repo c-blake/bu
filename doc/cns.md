@@ -46,16 +46,24 @@ r=${XDG_CONFIG_HOME-$HOME/.config}/cns
 mkdir -p "$r"
 (echo 'doc = """*bu*: *B*)asic | *B*)ut-For *U*)tility Programs""" '
  awk '/^#/{ sub(/^#+ */, ""); print "[\"" $0 "\"]" }
-     /^\[/{ sub(/^\[(bu\/)?/, ""); sub(/\]\([^)]*\) *$/, "")
-            gsub(/\\`/, "`"); gsub(/"/, "\\\""); sub(/ *- */, " = \"")
+     /^\[/{ sub(/^\[(bu\/)?/, ""); sub(/\]\(.*$/, "")
+            gsub(/\\`/, "`"); gsub(/"/, "\\\""); sub(/ - /, " = \"")
             print $0 "\"" }' < README.md) > "$r"/bu
 ```
 You may be able to run this by piping the output of this to a shell:
 `sed -n '/cns$/,/bu$/p' < doc/cns.md #| sh`
 
+Similar code is in `bu.nimble` run in the after install hook unless you opt-out
+with, e.g. `CNS= nimble install bu`.  To avoid clobbering possibly user-edited
+data, the default install may make `bu.1`, `bu.2`, etc. as `README.md` evolves.
+which may then require manual clean-up.  NOTE: The installer *DOES NOT* `ln -s
+$(command -v cns) $HOME/bin/bu` since `~/bin` is not a universal convention.
+You will need to do that once manually if you want to run things as `bu tim ...`
+rather than `cns bu tim ...`.
+
 # Example: Zsh Completion
 
-You can maybe just put this into some _cns file.
+You can maybe just manually put this into some _cns file.
 ```zsh
 #compdef cns bu
 local cD=${XDG_CONFIG_HOME:-$HOME/.config}/cns nsIx=2 cmdIx cf ns=${words[2]}
