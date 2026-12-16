@@ -14,8 +14,8 @@ stub, `NS` is taken from the `argv[0]` under which `cns` itself is run or by
 `cns NS subCommand` (the latter if installing under a hard/symbolic
 link/whole file copy is a problem for you).
 
-`NS` specifies a file `${XDG_CONFIG_HOME-$HOME/.config}/cns/NS[.ini]` (or
-`/etc/cns/NS[.ini]`, first wins) with format like:
+The namespace is defined by a `NS[.ini]` file within dirs of `PathSep`-separated
+`CNSPATH`(`${XDG_CONFIG_HOME-$HOME/.config}/cns/` if unset/"") with format like:
 ```
 doc  = """*bu*: *B*)asic | *B*)ut-For *U*)tility Programs"""
 path = "~/libexec/bu/"          # Try this dir first..
@@ -39,6 +39,12 @@ and `$PATH` lookup.
 `cns` exec(2)s the subcommand, replacing itself:[^0] no `cns` process lingers,
 and signals, tty and exit status are the subcommand's own.  `cns` itself exits 1
 on a usage error, 2 on a config error, and 127 if the program isn't found.
+
+Just as `git-foo` & Zsh `PATH_DIRS` allow multi-source `NS/sub`s for multiple
+`NS[-/]` in `PATH`, `cns` provides this for `NS<space>` by taking its keys (&
+helps & group membership) from the first `NS` in `CNSPATH` where a command key
+appears. `path=` entries accumulate. First nonempty `doc=` wins. Set `CNSWHICH=`
+to label keys by the 0-origin index in `CNSPATH` where they were found.
 
 # Example: Configuring for bu/ itself
 ```sh
@@ -143,10 +149,11 @@ just[^7]        |justfile  |(maybe `env -S`)-shebang=>file itself nmCmd w/--list
 says it's needed to ensure a specific executable is invoked, given the
 precedence of shell built-ins & functions ([Command Search](
 https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).
-Treating PATH entries as simple string prefixes for executable paths is an old,
-simpler model, but (with PATH entries lacking trailing /s) it permits various
-kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` explicitly relaxes the slash
-rule, except for names beginning with `/`, `./` or `../`.
+Treating PATH entries as directories for executable paths is a simpler model
+that permits various kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` relaxes
+the slash rule, except for names *beginning* with `/`, `./` or `../`, but still
+allows targets *relative to PATH-entries*.  PWD-relative & PATH-element-relative
+are different enough that I think POSIX erred here.
 [^2]: https://github.com/woodworker/subcommander
 [^3]: https://docs.rs/jan-cli/latest/jan_cli
 [^4]: https://github.com/basecamp/sub or https://github.com/qrush/sub

@@ -1,67 +1,59 @@
 when not stderr.declared: import std/syncio
 import std/[os, parsecfg, streams, critbits, strutils], cligen, cligen/textUt
 
-type Cfg = object
-  doc: string
-  groups: seq[tuple[title: string; cmds: seq[tuple[name, prog, desc: string]]]]
-
-proc cfg(sub: string): string =
-  let cfd = getConfigDir()
-  var roots = @[cfd]
-  when defined windows:
-    if (let pd = getEnv("ProgramData"); pd.len > 0): roots.add pd
-  else: roots.add "/etc"
-  for root in roots:
-    for path in [root/"cns"/sub, root/"cns"/(sub & ".ini")]:
-      if path.fileExists: return path
-  quit "cns: no " & sub & "[.ini] in (userRoot|sysRoot)/cns", 2
-
+var doc: string
+var groups:seq[tuple[title:string;cmds:seq[tuple[j:int;name,prog,desc:string]]]]
 var paths: seq[string]
-proc load(path: string): Cfg =
+var keys = @["help"]
+var cmds = toCritBitTree[string](@[("help", "help")])
+
+proc load(j: int, path: string) =
   var p: CfgParser
   let stm = path.newFileStream
   if stm == nil: quit path & ": cannot open", 2
   p.open(stm, path)
-  var s = ""
+  var s = ""; var gCount = 0
   while true:
     let e = p.next
     case e.kind
     of cfgEof: break
-    of cfgSectionStart: s = e.section; result.groups.add (e.section, @[])
+    of cfgSectionStart: s = e.section; groups.add (e.section, @[])
     of cfgKeyValuePair:
-      if   s.len == 0 and e.key=="doc": result.doc = e.value
+      if   s.len == 0 and e.key=="doc": (if doc.len==0: doc = e.value)
       elif s.len == 0 and e.key=="path": paths.add e.value.expandTilde
       else:
-        if result.groups.len == 0: result.groups.add ("Subcommands", @[])
-        var (prog, desc) = (e.key, e.value)
-        let i = desc.find('}')          # "{program}description"
-        if desc.startsWith("{") and i > 1:
+        if s.len == 0 and gCount == 0: groups.add ("Subcommands", @[])
+        inc gCount
+        var (prog, desc) = (e.key, e.value) # "[{program}]description"
+        if (let i = desc.find('}'); i > 1 and desc.startsWith("{")):
           (prog, desc) = (desc[1..<i], desc[i+1..^1])
-        result.groups[^1].cmds.add (e.key, prog, desc)
+        if (let k = e.key.optionNormalize; k notin cmds):
+          cmds[k] = prog[0..^1]; keys.add k
+          groups[^1].cmds.add (j, e.key, prog, desc)
     of cfgOption: quit p.errorStr("unexpected --" & e.key), 2
     of cfgError: quit e.msg, 2
   p.close
 
-proc help(sub: string; cf: Cfg): string =
-  let on  = @[ha0("cmd"), ha0("doc")]
+proc help(sub: string): string =
+  let on  = @[ha0("cmd"), ha0("doc")]; var which = "CNSWHICH".existsEnv
   let off = @[ha1("cmd"), ha1("doc")]
   var w = 0                             # one name column width for all groups
-  for grp in cf.groups:
-    for cmd in grp.cmds: w = max(w, cmd.name.len)
-  if cf.doc.len > 0:
-    let doc = if clCfg.render != nil: clCfg.render(cf.doc) else: cf.doc
+  for grp in mitems groups:
+    for cmd in mitems grp.cmds:
+      if which: cmd.name = $cmd.j & ": " & cmd.name
+      w = max(w, cmd.name.len)
+  if doc.len > 0:
+    let doc = if clCfg.render != nil: clCfg.render(doc) else: doc
     result.add wrap(doc, wrapWidth(clCfg.widthEnv, clCfg.wrapDoc)) & "\n"
   result.add "Usage:\n  " & on[0] & sub & off[0] & " [help] SUBCMD [args]\n"
-  for grp in cf.groups:
+  for grp in groups:
     var tab: TextTab
-    for (n, _, d) in grp.cmds:
+    for (_, n, _, d) in grp.cmds:
       tab.add @[n.alignLeft(w), if clCfg.render != nil: clCfg.render(d) else: d]
     if tab.len > 0:
       result.add grp.title & ":\n" & addPrefix("  ", alignTable(tab, 2,
         attrOn=on,attrOff=off, width=wrapWidth(clCfg.widthEnv,clCfg.wrapTable)))
 
-var keys = @["help"]
-var cmds = toCritBitTree[string](@[("help", "help")])
 proc find(arg: string): string =        # style-insensitive unique prefix
   let key = cmds.lengthen(arg, clCfg.stopPfxOk)
   if key.len == 0: ambigSubcommand(cmds, arg)
@@ -83,16 +75,19 @@ var nShift = 1
 let sub = if bNm == "cns": (inc nShift; a1) else: bNm
 if sub.len == 0 or sub in ["-h", "--help"]: quit """Usage:
   cns NS { help .. | [SUBCMD [args]] } with SUBCMDs set by
-{ ${XDG_CONFIG_HOME-$HOME/.config} | /etc }/cns/NS[.ini]
+${CNSPATH:-${XDG_CONFIG_HOME-$HOME/.config}/cns}/NS[.ini]
 See: https://github.com/c-blake/bu/blob/main/doc/cns.md""", 1
 let key = if ac > nShift: a(nShift) else: ""
-let cf  = sub.cfg.load
-for grp in cf.groups:
-  for (k, p, _) in grp.cmds:
-    keys.add k; cmds[k.optionNormalize] = p
+
+var dirs = "CNSPATH".getEnv; if dirs.len == 0: dirs = getConfigDir()/"cns"
+var j = -1; for root in dirs.split(PathSep):
+  inc j; for path in [root/sub, root/(sub & ".ini")]:
+    if path.fileExists: load j, path #; break? As-is, bu & bu.ini if both exist
+if cmds.len == 1: quit "cns: no non-empty " & sub & "[.ini] in " & dirs, 2
+
 var prog = ""
 if ac == nShift or key in ["-h", "--help"] or (prog = key.find; prog == "help"):
-  stdout.write sub.help(cf)
+  stdout.write sub.help
 else:                                     # Dispatch to program key||die w/err
   when defined windows:
     var exe = ""
