@@ -69,7 +69,7 @@ rather than `cns bu tim ...`.
 
 # Example: Zsh Completion
 
-You can maybe just manually put this into some _cns file.
+You can maybe just manually put this into some _cns file:
 ```zsh
 #compdef cns bu
 local cD=${XDG_CONFIG_HOME:-$HOME/.config}/cns nsIx=2 cmdIx cf ns=${words[2]}
@@ -99,10 +99,11 @@ cf=$cD/$ns                     # Find namespace configuration
   _describe 'subcommand' cmds
   return; }
 
-shift words $((cmdIx - 1))     # Delegate arg complete to actual command
+shift $((cmdIx - 1)) words     # Delegate arg complete to actual command
 ((CURRENT -= cmdIx - 1))
 _normal
 ```
+but note this doesn't handle any `CNSPATH` overlays yet.
 
 # Related Work
 The motivating problem is particularly sad for collections of small, independent
