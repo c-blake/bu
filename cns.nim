@@ -6,6 +6,7 @@ var groups:seq[tuple[title:string;cmds:seq[tuple[j:int;name,prog,desc:string]]]]
 var paths: seq[string]
 var keys = @["help"]
 var cmds = toCritBitTree[string](@[("help", "help")])
+var shade: CritBitTree[void]
 
 proc load(j: int, path: string) =
   var p: CfgParser
@@ -27,7 +28,9 @@ proc load(j: int, path: string) =
         var (prog, desc) = (e.key, e.value) # "[{program}]description"
         if (let i = desc.find('}'); i > 1 and desc.startsWith("{")):
           (prog, desc) = (desc[1..<i], desc[i+1..^1])
-        if (let k = e.key.optionNormalize(no=clCfg.exact); k notin cmds):
+        let k = e.key.optionNormalize(no=clCfg.exact)
+        if k in cmds: shade.incl k
+        else:
           cmds[k] = prog[0..^1]; keys.add k
           groups[^1].cmds.add (j, e.key, prog, desc)
     of cfgOption: quit p.errorStr("unexpected --" & e.key), 2
@@ -40,7 +43,9 @@ proc help(sub: string): string =
   var w = 0                             # one name column width for all groups
   for grp in mitems groups:
     for cmd in mitems grp.cmds:
-      if which: cmd.name = $cmd.j & ": " & cmd.name
+      if which:
+        let s=if cmd.name.optionNormalize(no=clCfg.exact) in shade: "+" else: ""
+        cmd.name = $cmd.j & s & ": " & cmd.name
       w = max(w, cmd.name.len)
   if doc.len > 0:
     let doc = if clCfg.render != nil: clCfg.render(doc) else: doc

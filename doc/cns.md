@@ -45,7 +45,8 @@ Just as `git-foo` & Zsh `PATH_DIRS` allow multi-source `NS/sub`s for multiple
 `NS[-/]` in `PATH`, `cns` provides this for `NS<space>` by taking its keys (&
 helps & group membership) from the first `NS` in `CNSPATH` where a command key
 appears. `path=` entries accumulate. First nonempty `doc=` wins. Set `CNSWHICH=`
-to label keys by the 0-origin index in `CNSPATH` where they were found.
+to label keys by the 0-origin index in `CNSPATH` where they were found (with a
+`+` suffix if it shadows a later entry).
 
 # Example: Configuring for bu/ itself
 ```sh
