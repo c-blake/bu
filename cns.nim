@@ -27,7 +27,7 @@ proc load(j: int, path: string) =
         var (prog, desc) = (e.key, e.value) # "[{program}]description"
         if (let i = desc.find('}'); i > 1 and desc.startsWith("{")):
           (prog, desc) = (desc[1..<i], desc[i+1..^1])
-        if (let k = e.key.optionNormalize; k notin cmds):
+        if (let k = e.key.optionNormalize(no=clCfg.exact); k notin cmds):
           cmds[k] = prog[0..^1]; keys.add k
           groups[^1].cmds.add (j, e.key, prog, desc)
     of cfgOption: quit p.errorStr("unexpected --" & e.key), 2
@@ -54,8 +54,8 @@ proc help(sub: string): string =
       result.add grp.title & ":\n" & addPrefix("  ", alignTable(tab, 2,
         attrOn=on,attrOff=off, width=wrapWidth(clCfg.widthEnv,clCfg.wrapTable)))
 
-proc find(arg: string): string =        # style-insensitive unique prefix
-  let key = cmds.lengthen(arg, clCfg.stopPfxOk)
+proc find(arg: string): string =    # style-insensitive unique prefix, UNLESS..
+  let key = cmds.lengthen(arg, clCfg.stopPfxOk,clCfg.exact) #CLSYNTAX=full|exact
   if key.len == 0: ambigSubcommand(cmds, arg)
   if key notin cmds: unknownSubcommand(arg, keys)
   cmds[key]
