@@ -7,6 +7,7 @@ var paths: seq[string]
 var keys = @["help"]
 var cmds = toCritBitTree[string](@[("help", "help")])
 var shade: CritBitTree[void]
+var names = toCritBitTree[string](@[("help", "help")]) # For ambiguity msgs
 
 proc load(j: int, path: string) =
   var p: CfgParser
@@ -31,7 +32,7 @@ proc load(j: int, path: string) =
         let k = e.key.optionNormalize(no=clCfg.exact)
         if k in cmds: shade.incl k
         else:
-          cmds[k] = prog[0..^1]; keys.add k
+          cmds[k] = prog[0..^1]; names[k] = e.key; keys.add k
           groups[^1].cmds.add (j, e.key, prog, desc)
     of cfgOption: quit p.errorStr("unexpected --" & e.key), 2
     of cfgError: quit e.msg, 2
@@ -61,7 +62,7 @@ proc help(sub: string): string =
 
 proc find(arg: string): string =    # style-insensitive unique prefix, UNLESS..
   let key = cmds.lengthen(arg, clCfg.stopPfxOk,clCfg.exact) #CLSYNTAX=full|exact
-  if key.len == 0: ambigSubcommand(cmds, arg)
+  if key.len == 0: ambigSubcommand(names, arg.optionNormalize(no=clCfg.exact))
   if key notin cmds: unknownSubcommand(arg, keys)
   cmds[key]
 
