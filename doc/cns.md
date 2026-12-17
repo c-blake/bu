@@ -167,8 +167,9 @@ https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).
 Treating PATH entries as directories for executable paths is a simpler model
 that permits various kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` relaxes
 the slash rule, except for names *beginning* with `/`, `./` or `../`, but still
-allows targets *relative to PATH-entries*.  PWD-relative & PATH-element-relative
-are different enough that I think POSIX erred here.
+allows targets *relative to PATH-entries*.  PWD-relative (early part of a
+program path) & PATH-element-relative (final part of a program path) are just
+different enough that I think POSIX erred here.
 [^3]: https://github.com/trskop/command-wrapper
 [^4]: https://github.com/woodworker/subcommander
 [^5]: https://docs.rs/jan-cli/latest/jan_cli
