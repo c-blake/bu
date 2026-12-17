@@ -169,7 +169,8 @@ the slash rule, except for names *beginning* with `/`, `./` or `../`, but still
 allows targets *relative to PATH-entries*.  PWD-relative & PATH-element-relative
 are different enough that I think POSIX erred here.
 [^3]: https://github.com/trskop/command-wrapper
-[^4]: https://github.com/woodworker/subcommander[^5]: https://docs.rs/jan-cli/latest/jan_cli
+[^4]: https://github.com/woodworker/subcommander
+[^5]: https://docs.rs/jan-cli/latest/jan_cli
 [^6]: https://github.com/basecamp/sub or https://github.com/qrush/sub
 [^7]: https://github.com/ahoy-cli/ahoy
 [^8]: https://github.com/ianthehenry/sd (more a script-directory cmd navigator)
