@@ -28,9 +28,10 @@ eg.), you get a dump of descriptions with optional group headers.  (`NS -h` or
 `NS --help` or `NS help` all produce this same message.)
 
 Each `key` in `key = "[{program}]description"` is matched to style-insensitive
-unique prefixes (e.g. `bu t` works if unambiguous).  `doc` & descriptions go
+unique prefixes (e.g. `bu v` works if unambiguous).  `doc` & descriptions go
 through `clCfg.render` which uses [`cligen` color configuration](
-https://github.com/c-blake/cligen/wiki/Example-Config-File).
+https://github.com/c-blake/cligen/wiki/Example-Config-File).  `cns` also honors
+[`CLSYNTAX`](https://github.com/c-blake/clsyntax) (full & exact, anyway).
 
 `program` defaults to be `key` but can be overridden inline in the description
 as shown.  A `'/'` in `{program}` bypasses both configured `path=` directories
