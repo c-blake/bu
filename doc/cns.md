@@ -156,7 +156,8 @@ set up for help (but has some hard-coded, non-themed ANSI SGR highlight, with
 `NO_COLOR` support even), 5) does not support MS Windows, 6) does not have
 flexible `CNSPATH` overlays, 7) does not have `CNSWHICH` origin debug, 8) does
 not honor `CLSYNTAX`, 9) does not support style or prefix matching, and 10) has
-a last commit in late 2020.
+a last commit in late 2020 with 150 TODOs in source tree and a big TODO.md
+(i.e. seems more "abandoned" than "finished").
 
 [^1]: Only on POSIX - on Windows it waits for a kid to die
 [^2]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
