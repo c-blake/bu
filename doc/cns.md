@@ -25,7 +25,8 @@ tm   = "{tim}Uncertain time comparison via repeated sampling & `eve`"
 ```
 Then `bu tm` runs `tim`.  When you run just *NS* (e.g. just `bu` in the above
 eg.), you get a dump of descriptions with optional group headers.  (`NS -h` or
-`NS --help` or `NS help` all produce this same message.)
+`NS --help` or `NS help` all produce this same message (unless no-dash `help` is
+overridden by an expert subcommand.))
 
 Each `key` in `key = "[{program}]description"` is matched to style-insensitive
 unique prefixes (e.g. `bu v` works if unambiguous).  `doc` & descriptions go
