@@ -50,7 +50,7 @@ proc help(sub: string): string =
   if doc.len > 0:
     let doc = if clCfg.render != nil: clCfg.render(doc) else: doc
     result.add wrap(doc, wrapWidth(clCfg.widthEnv, clCfg.wrapDoc)) & "\n"
-  result.add "Usage:\n  " & on[0] & sub & off[0] & " [help] SUBCMD [args]\n"
+  result.add "Usage:\n  " & on[0] & sub & off[0] & " [help | SUBCMD [args]]\n"
   for grp in groups:
     var tab: TextTab
     for (_, n, _, d) in grp.cmds:
