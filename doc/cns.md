@@ -37,7 +37,7 @@ https://github.com/c-blake/cligen/wiki/Example-Config-File).  `cns` also honors
 as shown.  A `'/'` in `{program}` bypasses both configured `path=` directories
 and `$PATH` lookup.
 
-`cns` exec(2)s the subcommand, replacing itself:[^0] no `cns` process lingers,
+`cns` exec(2)s the subcommand, replacing itself:[^1] no `cns` process lingers,
 and signals, tty and exit status are the subcommand's own.  `cns` itself exits 1
 on a usage error, 2 on a config error, and 127 if the program isn't found.
 
@@ -119,7 +119,7 @@ is one way, but sacrifices brevity (sort of).  `setopt path_dirs` in `Zsh`
 allows old-style directory-qualified names (like `mh/inc` from a `/usr/bin/mh/`
 sub-tree), while users can selectively add `/usr/bin/mh/` to their `PATH` --
 basically an `ns/` prefix notation.  This is a simple, easy arrangement, but
-sadly avoiding shell footguns seemed a higher POSIX priority.[^1]
+sadly avoiding shell footguns seemed a higher POSIX priority.[^2]
 
 Beyond `"ns-"` & `"ns/"` lies `"ns "`.  Well known multi-call programs like
 [BusyBox](https://www.busybox.net/) & generators like OpenBSD
@@ -140,15 +140,26 @@ quite right:
 
 Tool            |Registry  |How it compares
 ----------------|----------|--------------------------------------------------
-subcommander[^2]|NS.d/     |NS looks for symLn NS, NS.d/ near symLn & ~/.NSrc
-jan (Rust)[^3]  |YAML tree |Exec,Argv,Aliases&Help; jan use picks tree, not `$0`
-sub[^4]         |libexec/  |Help; Symlinks provide aliases
-ahoy[^5]        |.ahoy.yml |Help&Aliases; runs by `bash -c` by default
-sd (Zsh)[^6]    |~/sd/ tree|Help&Completion; Using `$0` only unimplemented idea
-just[^7]        |justfile  |(maybe `env -S`)-shebang=>file itself nmCmd w/--list
+command-wrapper[^3] |Dhall file|Help&Completion; `exec`+alias needs no NS-sub
+subcommander[^4]|NS.d/     |NS looks for symLn NS, NS.d/ near symLn & ~/.NSrc
+jan (Rust)[^5]  |YAML tree |Exec,Argv,Aliases&Help; jan use picks tree, not `$0`
+sub[^6]         |libexec/  |Help; Symlinks provide aliases
+ahoy[^7]        |.ahoy.yml |Help&Aliases; runs by `bash -c` by default
+sd (Zsh)[^8]    |~/sd/ tree|Help&Completion; Using `$0` only unimplemented idea
+just[^9]        |justfile  |(maybe `env -S`)-shebang=>file itself nmCmd w/--list
 
-[^0]: Only on POSIX - on Windows it waits for a kid to die
-[^1]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
+The closest is `command-wrapper`.  Cons relative to `cns`: `command-wrapper` 1)
+over 10,000 lines of Haskell vs. 120 lines of Nim, 2) uses a config syntax I
+never heard of before hearing of it (Dhall), 3) has a much more ornate config
+file in general, 4) cannot just use some existing `cligen` markdown-lite color
+set up for help (but has some hard-coded, non-themed ANSI SGR highlight, with
+`NO_COLOR` support even), 5) does not support MS Windows, 6) does not have
+flexible `CNSPATH` overlays, 7) does not have `CNSWHICH` origin debug, 8) does
+not honor `CLSYNTAX`, 9) does not support style or prefix matching, and 10) has
+a last commit in late 2020.
+
+[^1]: Only on POSIX - on Windows it waits for a kid to die
+[^2]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
 says it's needed to ensure a specific executable is invoked, given the
 precedence of shell built-ins & functions ([Command Search](
 https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).
@@ -157,9 +168,9 @@ that permits various kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` relaxes
 the slash rule, except for names *beginning* with `/`, `./` or `../`, but still
 allows targets *relative to PATH-entries*.  PWD-relative & PATH-element-relative
 are different enough that I think POSIX erred here.
-[^2]: https://github.com/woodworker/subcommander
-[^3]: https://docs.rs/jan-cli/latest/jan_cli
-[^4]: https://github.com/basecamp/sub or https://github.com/qrush/sub
-[^5]: https://github.com/ahoy-cli/ahoy
-[^6]: https://github.com/ianthehenry/sd (more a script-directory cmd navigator)
-[^7]: https://just.systems/man/en/ (more a recipe runner that could be abused)
+[^3]: https://github.com/trskop/command-wrapper
+[^4]: https://github.com/woodworker/subcommander[^5]: https://docs.rs/jan-cli/latest/jan_cli
+[^6]: https://github.com/basecamp/sub or https://github.com/qrush/sub
+[^7]: https://github.com/ahoy-cli/ahoy
+[^8]: https://github.com/ianthehenry/sd (more a script-directory cmd navigator)
+[^9]: https://just.systems/man/en/ (more a recipe runner that could be abused)
