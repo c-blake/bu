@@ -62,12 +62,13 @@ You may be able to run this by piping the output of this to a shell:
 `sed -n '/cns$/,/bu$/p' < doc/cns.md #| sh`
 
 Similar code is in `bu.nimble` run in the after install hook unless you opt-out
-with, e.g. `CNS= nimble install bu`.  To avoid clobbering possibly user-edited
-data, the default install may make `bu.1`, `bu.2`, etc. as `README.md` evolves
-which may then require manual clean-up.  NOTE: The installer *DOES NOT* `ln -s
-$(command -v cns) $HOME/bin/bu` since `~/bin` is not a universal convention.
-You will need to do that once manually if you want to run things as `bu tim ...`
-rather than `cns bu tim ...`.
+with, e.g. `CNS= nimble install bu` (which if you set `CNS_ALL_BU` includes all
+`bu` utilities instead of only the ones for your OS).  To avoid clobbering
+possibly user-edited data, the default install may make `bu.1`, `bu.2`, etc. as
+`README.md` evolves which may then require manual clean-up.  NOTE: The installer
+*DOES NOT* `ln -s $(command -v cns) $HOME/bin/bu` since `~/bin` is not a
+universal convention.  You will need to do that once manually if you want to run
+things as `bu tim ...` rather than `cns bu tim ...`.
 
 # Example: Zsh Completion
 
