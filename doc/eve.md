@@ -1,8 +1,8 @@
 Motivation
 ==========
 One often wants to extrapolate from a finite sample to the true max|min.  When
-benchmarking, one might want to [filter out system noise](doc/tim.md) { which
-has some unknown distribution, but is even worse non-stationary/not IID :-( }.
+benchmarking, one might want to [filter out system noise](tim.md) { which has
+some unknown distribution, but is even worse non-stationary/not IID :-( }.
 Another example is in density estimation such as the "clip" or "cut off" values
 for a simple histogram or KDE.
 
