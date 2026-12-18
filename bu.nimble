@@ -213,10 +213,12 @@ after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
       if readFile(cf) == o: break           # identical copy already exists
       inc n; cf = cD/base & "." & $n
     if not cf.fileExists:
-      if not cD.dirExists: mkDir cD
-      cf.writeFile o
-      echo "bu: CNS=",base," made ",cf," { CNS=\"\" blocks }"
-      if dropped > 0:
-        echo "bu: omitted ",dropped," entries not in `bin`; Set CNS_ALL_BU to keep"
+      try:
+        if not cD.dirExists: mkDir cD
+        cf.writeFile o
+        echo "bu: CNS=",base," made ",cf," { CNS=\"\" blocks }"
+        if dropped > 0:
+          echo "bu: omitted ",dropped," entries not in `bin`; Set CNS_ALL_BU to keep"
+      except: echo "bu: COULD NOT CREATE ",base," INI FILE"
   else: echo "bu: CNS=\"\": Not installing \"cns/bu\"."
 # rmFile "README.md"    # nimble prompts; Sigh:Not meant for non-interactive use
