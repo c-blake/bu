@@ -1,15 +1,13 @@
 when not stderr.declared: import std/syncio
 import std/[os, parsecfg, streams, critbits, strutils], cligen, cligen/textUt
+when not defined windows: import std/posix
 
 var doc: string
-var groups:seq[tuple[title:string;cmds:seq[tuple[j:int;name,prog,desc:string]]]]
+var groups: seq[tuple[title: string; cmds: seq[tuple[name,prog,desc: string]]]]
 var paths: seq[string]
-var keys = @["help"]
 var cmds = toCritBitTree[string](@[("help", "help")])
-var shade: CritBitTree[void]
-var names = toCritBitTree[string](@[("help", "help")]) # For ambiguity msgs
 
-proc load(j: int, path: string) =
+proc load(path: string) =
   var p: CfgParser
   let stm = path.newFileStream
   if stm == nil: quit path & ": cannot open", 2
@@ -29,41 +27,61 @@ proc load(j: int, path: string) =
         var (prog, desc) = (e.key, e.value) # "[{program}]description"
         if (let i = desc.find('}'); i > 1 and desc.startsWith("{")):
           (prog, desc) = (desc[1..<i], desc[i+1..^1])
-        let k = e.key.optionNormalize(no=clCfg.exact)
-        if k in cmds: shade.incl k
-        else:
-          cmds[k] = prog[0..^1]; names[k] = e.key; keys.add k
-          groups[^1].cmds.add (j, e.key, prog, desc)
+        if (let k = e.key.optionNormalize(no=clCfg.exact); k notin cmds):
+          cmds[k] = prog[0..^1]
+          groups[^1].cmds.add (e.key, prog, desc)
     of cfgOption: quit p.errorStr("unexpected --" & e.key), 2
     of cfgError: quit e.msg, 2
   p.close
 
+proc maybeAdd(all: var CritBitTree[seq[string]]; k, exe: string) =
+  let x = (when defined windows: exe.findExe
+           else: (if exe.cstring.access(X_OK)==0: exe else: ""))
+  if x.len > 0: (if k in all: all[k].add x else: all[k] = @[x])
+
+proc populate(): CritBitTree[seq[string]] =     # All places; [0] wins
+  let dirs = paths & "PATH".getEnv.split(PathSep)
+  for grp in groups:
+    for (ek, p, _) in grp.cmds:
+      let k = ek.optionNormalize(no=clCfg.exact)
+      if '/' in p or '\\' in p or (p.len>1 and p[1]==':'): result.maybeAdd k, p
+      else: (for dir in dirs: result.maybeAdd k, dir/p)
+
 proc help(sub: string): string =
-  let on  = @[ha0("cmd"), ha0("doc")]; var which = "CNSWHICH".existsEnv
-  let off = @[ha1("cmd"), ha1("doc")]
+  let on  = @[ha0("cmd"), ha0("doc")]; let off = @[ha1("cmd"), ha1("doc")]
+  let which = "CNSWHICH".existsEnv; var wha = "CNSWHICH".getEnv
+  var where: CritBitTree[seq[string]]; if which: where = populate()
   var w = 0                             # one name column width for all groups
-  for grp in mitems groups:
-    for cmd in mitems grp.cmds:
-      if which:
-        let s=if cmd.name.optionNormalize(no=clCfg.exact) in shade: "+" else: ""
-        cmd.name = $cmd.j & s & ": " & cmd.name
-      w = max(w, cmd.name.len)
+  for grp in groups:
+    for cmd in grp.cmds: w = max(w, cmd.name.len)
   if doc.len > 0:
     let doc = if clCfg.render != nil: clCfg.render(doc) else: doc
     result.add wrap(doc, wrapWidth(clCfg.widthEnv, clCfg.wrapDoc)) & "\n"
   result.add "Usage:\n  " & on[0] & sub & off[0] & " [help | SUBCMD [args]]\n"
   for grp in groups:
     var tab: TextTab
-    for (_, n, _, d) in grp.cmds:
+    for (n, _, d) in grp.cmds:
       tab.add @[n.alignLeft(w), if clCfg.render != nil: clCfg.render(d) else: d]
+      if which:
+        for w in where[n.optionNormalize(no=clCfg.exact)]:
+          tab.add @["", w]
+          if wha.len == 0: break
     if tab.len > 0:
       result.add grp.title & ":\n" & addPrefix("  ", alignTable(tab, 2,
         attrOn=on,attrOff=off, width=wrapWidth(clCfg.widthEnv,clCfg.wrapTable)))
 
 proc find(arg: string): string =    # style-insensitive unique prefix, UNLESS..
   let key = cmds.lengthen(arg, clCfg.stopPfxOk,clCfg.exact) #CLSYNTAX=full|exact
-  if key.len == 0: ambigSubcommand(names, arg.optionNormalize(no=clCfg.exact))
-  if key notin cmds: unknownSubcommand(arg, keys)
+  if key.len == 0:
+    var names = toCritBitTree[string](@[("help", "help")])
+    for grp in groups: (for (ek, _, _) in grp.cmds: (
+      let k = ek.optionNormalize(no=clCfg.exact); names[k] = ek))
+    ambigSubcommand(names, arg.optionNormalize(no=clCfg.exact))
+  if key notin cmds:
+    var keys = @["help"]
+    for grp in groups: (for (ek, _, _) in grp.cmds: (
+      let k = ek.optionNormalize(no=clCfg.exact); keys.add k))
+    unknownSubcommand(arg, keys)
   cmds[key]
 
 when defined windows:
@@ -71,7 +89,6 @@ when defined windows:
   let ac = paramCount() + 1
   proc a(i: int): string = paramStr(i)
 else:
-  import std/posix
   let ac{.importc:"cmdCount".}: cint        # On POSIX, not a lib; importc..
   let av{.importc:"cmdLine".}: cstringArray #..is both simpler & faster.
   proc a(i: int): string = $av[i]
@@ -86,9 +103,9 @@ See: https://github.com/c-blake/bu/blob/main/doc/cns.md""", 1
 let key = if ac > nShift: a(nShift) else: ""
 
 var dirs = "CNSPATH".getEnv; if dirs.len == 0: dirs = getConfigDir()/"cns"
-var j = -1; for root in dirs.split(PathSep):
-  inc j; for path in [root/sub, root/(sub & ".ini")]:
-    if path.fileExists: load j, path #; break? As-is, bu & bu.ini if both exist
+for root in dirs.split(PathSep):
+  for path in [root/sub, root/(sub & ".ini")]:
+    if path.fileExists: load path #; break? As-is, bu & bu.ini if both exist
 if cmds.len == 1: quit "cns: no non-empty " & sub & "[.ini] in " & dirs, 2
 
 var prog = ""

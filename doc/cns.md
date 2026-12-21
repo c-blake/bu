@@ -44,9 +44,10 @@ on a usage error, 2 on a config error, and 127 if the program isn't found.
 Just as `git-foo` & Zsh `PATH_DIRS` allow multi-source `NS/sub`s for multiple
 `NS[-/]` in `PATH`, `cns` provides this for `NS<space>` by taking its keys (&
 helps & group membership) from the first `NS` in `CNSPATH` where a command key
-appears. `path=` entries accumulate. First nonempty `doc=` wins. Set `CNSWHICH=`
-to label keys by the 0-origin index in `CNSPATH` where they were found (with a
-`+` suffix if it shadows a later entry).
+appears. `path=` entries accumulate. First nonempty `doc=` wins.  Set `CNSWHICH`
+to follow each command's help with the result of a `path=` & `$PATH` search.  If
+`${#CNSWHICH}` is 0, only the first find shows, else each shows on its own line.
+(This may be a superset of choices actually available.)
 
 # Example: Configuring for bu/ itself
 ```sh
