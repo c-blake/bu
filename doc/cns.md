@@ -115,14 +115,19 @@ without global uniqueness.  `$PATH` order can select among collisions, and tools
 like `direnv` or `nix shell` switch `$PATH` per context, but a caller wanting 2+
 `tim`s at once must disambiguate somehow - prefix, suffix, infix, etc.
 
-Prefixing everything (via aliases/shell functions/wrappers/etc.) like `ns-tim`
-is one way, but sacrifices brevity (sort of).  `setopt path_dirs` in `Zsh`
-allows old-style directory-qualified names (like `mh/inc` from a `/usr/bin/mh/`
+Explicit name extension (via pre/in/suf-fix aliases/shell funcs/wrappers/etc.)
+like `ns-tim` is one way, but sacrifices brevity (sort of - recoverable via yet
+more work w/alias/symlink forests).  `setopt path_dirs` in `Zsh` allows
+old-style directory-qualified names (like `mh/inc` from a `/usr/bin/mh/`
 sub-tree), while users can selectively add `/usr/bin/mh/` to their `PATH` --
-basically an `ns/` prefix notation.  This is a simple, easy arrangement, but
-sadly avoiding shell footguns seemed a higher POSIX priority.[^2]
+basically an `ns/` prefix notation.  This is a simple, easy arrangement popular
+for `*/include/`s to keep `cc -I` search paths short, but POSIX enshrined a rule
+blocking it for commands in shells.[^2]  Another way to express the needed
+relaxation is to allow targets to be relative to PATH-entries unless the caller
+gives you an FS traversal start point like `/` or `./`.
 
-Beyond `"ns-"` & `"ns/"` lies `"ns "`.  Well known multi-call programs like
+Beyond explicit name extension (`ns-`) & PATH-controllable dir-qualification
+(`"ns/"`) lies the `cns` answer: `"ns "`.  Well known multi-call programs like
 [BusyBox](https://www.busybox.net/) & generators like OpenBSD
 [`crunchgen`](https://man.openbsd.org/crunchgen.8) relate but are configured at
 build-time.  These are also space-saving focused as shown by their use of
@@ -161,16 +166,24 @@ a last commit in late 2020 with 150 TODOs in source tree and a big TODO.md
 (i.e. seems more "abandoned" than "finished").
 
 [^1]: Only on POSIX - on Windows it waits for a (**MUST BE .exe!**) kid to die.
-[^2]: POSIX makes a slash in a command name bypass `$PATH` search. The rationale
+[^2]: POSIX makes any slash in command names bypass `PATH` search. The rationale
 says it's needed to ensure a specific executable is invoked, given the
 precedence of shell built-ins & functions ([Command Search](
-https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).
-Treating PATH entries as directories for executable paths is a simpler model
-that permits various kinds of abuse/self-confusion.  Zsh's `PATH_DIRS` relaxes
-the slash rule, except for names *beginning* with `/`, `./` or `../`, but still
-allows targets *relative to PATH-entries*.  PWD-relative (early part of a
-program path) & PATH-element-relative (final part of a program path) are just
-different enough that I think POSIX erred here.
+https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xcu_chap02.html)).  I
+don't personally see how this rationale motivates anything beyond the prefix.
+1992plan9/Jan-91 Rakitzis-0.9 `rc`/Zsh `PATH_DIRS` search `PATH` only if names
+do not *start* with `/`, `./` or `../`.  To be fair, POSIX did faithfully
+document common practice.  The misstep was more said practice (maybe following a
+Multics rule stated in AG91, Dec 1975) moving from slash-searching, `PATH`-less
+Thompson to Mashey, Bourne & C shells.  I can only guess why Unix command shells
+lost power to qualify names with non-local dirs at the very same time the C
+include rule's popularity took off.  That seems very weird.  Shell users may
+have felt `foo` in `foo/bar` *was* an explicit start.  It may have been changing
+attitudes toward trusting users to put `.` or `""` at the start, end, or nowhere
+in `PATH`.  It's hard to argue that it was ignorance of afforded namespace power
+since it was used for exactly that in C & shells were written in C.  As history
+unfolded, conventions even moved to FHS generally prohibiting subdirs in `/bin`
+& `/usr/bin` while explicitly providing for `bsd/` in `/usr/include`!
 [^3]: https://github.com/trskop/command-wrapper
 [^4]: https://github.com/woodworker/subcommander
 [^5]: https://docs.rs/jan-cli/latest/jan_cli
