@@ -62,8 +62,8 @@ proc help(sub: string): string =
     var tab: TextTab
     for (n, _, d) in grp.cmds:
       tab.add @[n.alignLeft(w), if clCfg.render != nil: clCfg.render(d) else: d]
-      if which:
-        for w in where[n.optionNormalize(no=clCfg.exact)]:
+      if which and (let k = n.optionNormalize(no=clCfg.exact); k in where):
+        for w in where[k]:
           tab.add @["", w]
           if wha.len == 0: break
     if tab.len > 0:
