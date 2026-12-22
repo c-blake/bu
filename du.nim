@@ -34,7 +34,7 @@ proc getScale(bytes, kilo, mega, giga, tera, peta, si, humanReadable: bool,
   if tera and si: return 1_000_000_000_000'u64
   if tera: return 1'u64 shl 40
   if peta and si: return 1_000_000_000_000_000'u64
-  if peta: return 1'u64 shl 40
+  if peta: return 1'u64 shl 50
   return 1'u64 shl 10
 
 proc emit(inodes, si: bool; tot, scale, scaleA: uint64;
