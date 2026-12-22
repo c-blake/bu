@@ -84,7 +84,7 @@ int main(int ac, char **av) {
   char  **s = NULL, *row = NULL; // CREATE TERSE NOTATION: row/s/i/f/nr/nf
   ssize_t rowLen;
   size_t  rpNmAlloc = 0, nr = 0, nf = 0;
-  #define i(j) atoi(s[j])
+  #define i(j) atol(s[j])
   #define f(j) atof(s[j])
 $4; // {begin}
   FILE *rpNmFile = $5
@@ -125,7 +125,7 @@ when isMainModule: include cligen/mergeCfgEnv; dispatch crp, help={
   "outp"   : "output executable; .c NOT REMOVED"}, doc="""
 Gen+Run *prelude*,*fields*,*begin*,*where*,*stmts*,*epilog* row processor
 against *input*.  Defined within *where* & every *stmt* are:
-  *s[idx]* & *row* => C strings, *i(idx)* => int64, *f(idx)* => double.
+  *s[idx]* & *row* => C strings, *i(idx)* => long int, *f(idx)* => double.
   *nf* & *nr* (*AWK*-ish), *rowLen*=strlen(row);  *idx* is **0-origin**.
 A generated program is left at *outp*.c, easily copied for "utilitizing".
 If you know *AWK* & *C*, you can learn *crp* FAST.  Examples (most need data):

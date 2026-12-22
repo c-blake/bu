@@ -19,7 +19,7 @@ Usage
 Gen+Run prelude,fields,begin,where,stmts,epilog row processor against input.
 
 Defined within where & every stmt are:
-  s[idx] & row => C strings, i(idx) => int64, f(idx) => double.
+  s[idx] & row => C strings, i(idx) => long int, f(idx) => double.
   nf & nr (AWK-ish), rowLen=strlen(row);  idx is 0-origin.
 
 A generated program is left at outp.c, easily copied for "utilitizing".  If you
