@@ -32,7 +32,7 @@ or if you have `gh` installed from github-cli
 ```
 cd myRepo
 edit /tmp/RELNOTE   # add release notes
-nrel -sr -t 'This is my new release title' -n /tmp/RELNOTE
+nrel -sr -t'This is my new release title' -r/tmp/RELNOTE
 ```
 
 Future Work
