@@ -29,7 +29,7 @@ proc unfold(sep="\t", n=0, before="", after="", ignore=false, extended=false) =
     for (ln, nLn) in stdin.getDelims:
       inc i
       wrLine()                          # Always output the input
-      str.setLen nLn-1; copyMem str[0].addr, ln, nLn-1
+      str.setLen nLn - 1; copyMem str.cstring, ln, nLn - 1
       if rx in str: wrEOL()             # but EOL only only if line matches
       else        : wrSep()             # otherwise just sep
   elif before.len != 0 and n == 0 and after.len == 0:
@@ -39,7 +39,7 @@ proc unfold(sep="\t", n=0, before="", after="", ignore=false, extended=false) =
       if i == 1:
         wrLine(); need = true           # Write 1st line unconditionally
       else:                             # Copy `ln` to `str` for pattern match
-        str.setLen nLn-1; copyMem str[0].addr, ln, nLn-1
+        str.setLen nLn - 1; copyMem str.cstring, ln, nLn - 1
         if rx in str: wrEOL()           # Then terminate only if line matches
         else        : wrSep()           # otherwise just sep
         wrLine()                        # Then output the input
