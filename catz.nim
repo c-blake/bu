@@ -143,6 +143,7 @@ proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
         stderr.write &"{av0}: {errstr()}\n"; return
       fdCopy(0, fds[1])                 # Blocking RW loop
       discard close(fds[1])
+      var st: cint; discard waitpid(pipe_writer, st, 0)
   elif decIx >= 0:
     if not do_fork:                     # Replace current process
       decode(decIx, path)
