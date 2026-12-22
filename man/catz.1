@@ -31,12 +31,13 @@ number recognition would fail or if selected decoder programs need a pathname.
 Just as with \fBcat\fR(1), a lone minus sign ("-") filename indicates
 how the standard input stream should be ordered within the catenation.
 
-Currently, \fBcatz\fR has decoders for
+Currently, \fBcatz\fR has decoders (\fBcatz -l\fR shows this) for
 \fBzip\fR,
 \fBgzip\fR,
 \fBcompress\fR,
 \fBbzip\fR,
 \fBbzip2\fR,
+\fBbzip3\fR,
 \fBlzop\fR,
 \fBlzma\fR (lzma-utils version),
 \fBxz\fR or \fBpixz\fR,
@@ -46,6 +47,8 @@ Currently, \fBcatz\fR has decoders for
 \fB.pdf\fR,
 \fB.ps*\fR, and
 \fB.htm*\fR
+
+If \fICATZ_NOLOSSY\fR is set, lossy decoders like \fBhtml2text\fR aren't used.
 
 NOTE: Due to limitations in utilities for the format, zip files given as
 paths will have \fBall\fR members catenated, while only the \fBfirst\fR
