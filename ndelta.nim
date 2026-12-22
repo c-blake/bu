@@ -14,7 +14,7 @@ proc delta(num0, num1: float, kind: DKind, n: int): string =
     of absolute: ffDec(num1 - num0)
     of ratio   : (if num0 != 0.0: ffDec(num1/num0) else: "INF")
     of relative: (if num0 != 0.0: ffDec(num1/num0 - 1) else: "INF")
-    of perCent : (if num0 != 0.0: ffDec(100.0*num1/num0 - 1) else: "INF")
+    of perCent : (if num0 != 0.0: ffDec(100.0*(num1/num0 - 1)) else: "INF")
 
 proc ndelta(paths: seq[string], kind=ratio, delims="white", n=3, sloppy=false) =
   ## Replace numbers in token-compatible spots of `paths[0]` & `paths[1]` with
