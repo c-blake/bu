@@ -116,7 +116,7 @@ proc zeh(min=0, trim=false, check=false, sort=false, begT=false, endT=false,
     for he in kWayMerge(its):
       if he.cmd.len > min:
         if he != last: outu he
-        else: last = he
+        last = he
 
 when isMainModule: include cligen/mergeCfgEnv; dispatch zeh, help={
   "min"  : "Minimum length of a command to keep",
