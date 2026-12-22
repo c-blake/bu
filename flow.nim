@@ -9,7 +9,7 @@ proc flow*(input="", output="", pfx="", width=0, gap=1, byLen=false, maxPad=99)=
   if byLen: strs.sort cmp=proc(a, b: string): int = a.printedLen - b.printedLen
   let wids = collect(for str in strs: -str.printedLen) # - here means left-align
   let o = if output.len > 0: open(output, fmWrite) else: stdout
-  if gap < 0: (for x in strs: o.write x)
+  if gap < 0: (for x in strs: o.write x, '\n')
   else:
     let W = if width == 0: ttyWidth elif width < 0: ttyWidth + width else: width
     let w = W - pfx.len
