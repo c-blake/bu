@@ -25,7 +25,7 @@ Join blocks of stdin lines into one line sent to stdout.
   -h, --help                  print this cligen-erated help
   --help-syntax               advanced: prepend,plurals,..
   -s=, --sep=    string "\t"  separates the old lines within the new
-  -n=, --n=      int    0     Join |n| lines into 1
+  -n=, --n=      int    0     Join n>0 lines into 1
   -b=, --before= string ""    join blocks beginning with a matching line
   -a=, --after=  string ""    join blocks ending with a matching line
   -i, --ignore   bool   false regex are case-insensitive

@@ -142,7 +142,7 @@ when isMainModule: include cligen/mergeCfgEnv; dispatch etr,
         "outp"   : "int->size(fd(pid)); str->cmd giving out used",
         "relTo" :"""expctdSz rel.To: { float / ""|<=0 => total }
                | str cmd giving such a float""",
-        "RatMin" : "exit 1 (i.e. \"fail\") for ratios > this",
+        "RatMin" : "exit 2 (i.e. \"fail\") for ratios > this",
         "estMin" : "require > this much progress for RatMin",
         "kill"   : "run this cmd w/arg `pid` if ratio test fails",
         "locus"  : "window for moving rate location (for ETC)",

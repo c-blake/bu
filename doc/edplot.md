@@ -98,8 +98,8 @@ subsequent inputs, otherwise they match pair-wise.
   -f=, --fp=     string     "/tmp/ed"  tmp File Path prefix for emitted data
   -g=, --gplot=  string     ""         gnuplot script or "" for stdout
   -x=, --xlabel= string     "Samp Val" x-axis label; y is always probability
-  -w=, --wvls=   floats     {}         cligen/colorScl HSV-based wvlens; 0.6
-  -v=, --vals=   floats     {}         values (V) of HSV fame; 0.8
+  -w=, --wvls=   floats     {}         cligen/colorScl HSV-based wvlens; 0.87
+  -v=, --vals=   floats     {}         values (V) of HSV fame; 1.0
   -a=, --alphas= floats     {}         alpha channel transparencies; 0.5
   -o=, --opt=    TubeOpt    simult     tube opts: pointWise simultaneous both
   -p=, --propAl= BinomPAlgo Wilson     binomial p CI estimate: Wilson, etc.

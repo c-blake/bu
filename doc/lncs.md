@@ -5,7 +5,7 @@ of hard-links, not elsewise duplicate files.
 UNION of roots and optional dlm-delimited input file (stdin if "-"|if "" & stdin
 not a tty).
 
-Exit code is min(255, num.clusters >= thresh).
+Exit code is min(127, num.clusters >= thresh).
 
 Eg.,
 ```

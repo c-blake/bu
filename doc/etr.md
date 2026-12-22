@@ -41,7 +41,7 @@ Options:
   -o=, --outp=    string  ""       int->size(fd(pid)); str->cmd giving out used
   -r=, --relTo=   string  ""       expctdSz rel.To: { float / ""|<=0 => total }
                                                   | str cmd giving such a float
-  -R=, --RatMin=  float   1e+17    exit 1 (i.e. "fail") for ratios > this
+  -R=, --RatMin=  float   1e+17    exit 2 (i.e. "fail") for ratios > this
   -e=, --estMin=  float   0.0      require > this much progress for RatMin
   -k=, --kill=    string  "NIL"    run this cmd w/arg pid if ratio test fails
   -l=, --locus=   int     15       window for moving rate location (for ETC)
