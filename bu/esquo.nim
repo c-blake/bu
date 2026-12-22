@@ -12,7 +12,7 @@ proc esQuoParse*(q: string): EsQuo =
   else: Value !! "Unknown quote mode: \"" & q & "\"."
 
 const needQuo* = {'\t', '\n', ' ', '!', '"', '#', '$', '&' , '\'', '(', ')',
-                  '*', ';', '<', '=', '>', '?', '?', '[', '`' , '{', '|', '~'}
+              '\\', '*', ';', '<', '=', '>', '?', '?', '[', '`' , '{', '|', '~'}
 
 # Can save empty string ('') catenation if you can *know* starts|ends with '
 var quoHunks: seq[MSlice]
@@ -21,8 +21,8 @@ proc sQuote*(f: File, s: SomeString; hunks: var seq[MSlice] = quoHunks) =
   f.urite '\''
   discard s.msplit(hunks, '\'', 0)
   for i, hunk in hunks:
-    f.urite hunk
     if i != 0: f.urite "'\\''"
+    f.urite hunk
   f.urite '\''
 
 proc escape*(f: File, s: SomeString, esc='\\', need={'\0'..'\x7F'}) =
