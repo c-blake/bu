@@ -38,7 +38,7 @@ proc init(cms: var seq[Col]; alignSpecs, aSet, empties: seq[string];
   var emKey: seq[char]; var emVal: seq[string]
   for empty in empties:
     if empty.len > 0:                   # Ignore empty empties
-      if (let i=emKey.find('e'); i >= 0): emVal[i] = empty[1..^1]
+      if (let i=emKey.find(empty[0]); i >= 0): emVal[i] = empty[1..^1]
       else: emKey.add empty[0]; emVal.add empty[1..^1]
   let emDef = if (let i=emKey.find('e'); i >= 0): emVal[i]
               else: IO!!"no empty default 'e'"
