@@ -33,6 +33,7 @@ the order of timestamps in the file => provide 3 more modes on top of --check:
   -b, --begT   bool false add dur to take startTm,dur -> endTm,dur
   -e, --endT   bool false sub dur to take endTm,dur -> startTm,dur
   -r=, --reps= int  0     make reps copies of $1 w/increasing tms
+  -u, --unmeta bool false unmetafy cmd for emit (for non-zsh reads)
   -z, --zero   bool false emit as "{cmdLen} {t} {dt} {xt} {cmd}\0"
 ```
 

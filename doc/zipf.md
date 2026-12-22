@@ -45,8 +45,9 @@ filenames ending in .Nd.
   -a=, --alpha= float  1.5   Zipf-ian parameter; > 1
   -w=, --wr=    string ""    write (binary) data to this
   -r=, --rd=    string ""    read (binary) data from this
-  -b, --bin     bool   false 8B binary ints->stdout
   -g=, --gen=   Slice  0..0  sample from ints in this range
+  -b, --bin     bool   false 8B binary ints->stdout
+  -f, --fast    bool   false small state method (bin,gen mode only)
 ```
 
 An Example With Analysis

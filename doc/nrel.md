@@ -11,12 +11,14 @@ Usage
 Bump version in .nimble, commit, tag & push using just nim, this prog & git.
 Final optional stage uses github-cli's gh release creation.
 
-  -v=, --vsn=   string ""    New version; "": auto bump
-  -b=, --bump=  VSlot  patch Version slot to bump: Major, minor, patch
-  -m=, --msg=   string ""    .nimble commit; "": Bump versions pre-release
-  -s=, --stage= Stage  push  nimble, commit, tag, push, release
-  -t=, --title= string ""    Release title
-  -n=, --notes= string ""    Path to release notes markdown
+  -v=, --vsn=    string ""    New version; "": auto bump
+  -b=, --bump=   VSlot  patch Version slot to bump: Major, minor, patch
+  -u, --upDeps   bool   false Also auto-update >= version deps in .nimble
+  -m=, --msg=    string ""    .nimble commit; "": Bump versions pre-release
+  -s=, --stage=  Stage  push  nimble, commit, tag, push, release
+  -t=, --title=  string ""    Release title
+  -r=, --rNotes= string ""    Path to release notes markdown
+  -n, --dryRun   bool   false Do not act; Print what would happen
 ```
 
 Examples

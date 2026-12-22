@@ -39,7 +39,7 @@ Add niceties (eg. prelude="#include <mystuff.h>") to ~/.config/crp.
 Options:
   -p=, --prelude= strings {}          C code for prelude/include section
   -b=, --begin=   strings {}          C code for begin/pre-loop section
-  -v=, --var=     strings {}          preface begin with double var decl
+  -v=, --vars=    strings {}          preface begin with double var decl
   -m=, --match=   string  ""          row must match this regex
   -w=, --where=   string  1           C code for row inclusion
   -e=, --epilog=  strings {}          C code for epilog/end loop section

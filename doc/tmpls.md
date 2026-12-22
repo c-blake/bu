@@ -19,10 +19,11 @@ E.g.:
   find . -name '*.c' -print|sed 's/.c$//' | tmpls %s.c %s.o %n.c %e.o
 
 Options:
-  -f=, --file= string "/dev/stdin" input file of name stubs
-  -n=, --nl=   char   '\n'         input string terminator
-  -t=, --term= char   '\n'         output string terminator
-  -m=, --meta= char   '%'          self-quoting meta for %sub
+  -i=, --inp=  string "/dev/stdin"  input file of name stubs
+  -n=, --nl=   char   '\n'          input string terminator
+  -o=, --outp= string "/dev/stdout" output file of expansions
+  -t=, --term= char   '\n'          output string terminator
+  -m=, --meta= char   '%'           self-quoting meta for %sub
 ```
 
 [^1]: I get 25X-75X improvements.  As always, this depends on a lot, such as if
