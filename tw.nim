@@ -66,5 +66,6 @@ Optional $2 overrides $COLUMNS | OS-perceived terminal width. Eg.: pd -w|tw 2"""
   let m = if paramCount() >= 1: parseInt(paramStr(1)) else: 1
   let w = m*(if paramCount() >= 2: parseInt(paramStr(2)) else: terminalWidth())
   for (line, n) in stdin.getDelims:
-    putClipped line, n - 1, w; put '\n'
+    let k = if line[n - 1] == '\n': n - 1 else: n
+    putClipped line, k, w; put '\n'
 main()

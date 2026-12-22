@@ -13,13 +13,14 @@ proc unfold(sep="\t", n=0, before="", after="", ignore=false, extended=false) =
   if ignore: flags.incl reIgnoreCase
   if extended: flags.incl reExtended
   template wrLine =
-    if stdout.uriteBuffer(ln, nLn-1) != nLn-1: return
+    if stdout.uriteBuffer(ln, m) != m: return
   template wrEOL =
     if stdout.uriteBuffer(eol, 1) != 1: return else: need = false
   template wrSep =
     if stdout.uriteBuffer(sep,nS) != nS: return else: need = true
   if n > 0 and before.len == 0 and after.len == 0:
     for (ln, nLn) in stdin.getDelims:   # :( My ancient rec_rdln is ~1.3x faster
+      let m = if ln[nLn - 1] == '\n': nLn - 1 else: nLn
       inc i
       wrLine()                          # Always output the input
       if i == n: wrEOL(); i = 0         # but EOL only after n cycles
@@ -27,19 +28,21 @@ proc unfold(sep="\t", n=0, before="", after="", ignore=false, extended=false) =
   elif after.len != 0 and n == 0 and before.len == 0:
     let rx = re(after, flags)
     for (ln, nLn) in stdin.getDelims:
+      let m = if ln[nLn - 1] == '\n': nLn - 1 else: nLn
       inc i
       wrLine()                          # Always output the input
-      str.setLen nLn - 1; copyMem str.cstring, ln, nLn - 1
+      str.setLen m; copyMem str.cstring, ln, m
       if rx in str: wrEOL()             # but EOL only only if line matches
       else        : wrSep()             # otherwise just sep
   elif before.len != 0 and n == 0 and after.len == 0:
     let rx = re(before, flags)          # A somewhat different state machine
     for (ln, nLn) in stdin.getDelims:
+      let m = if ln[nLn - 1] == '\n': nLn - 1 else: nLn
       inc i
       if i == 1:
         wrLine(); need = true           # Write 1st line unconditionally
       else:                             # Copy `ln` to `str` for pattern match
-        str.setLen nLn - 1; copyMem str.cstring, ln, nLn - 1
+        str.setLen m; copyMem str.cstring, ln, m
         if rx in str: wrEOL()           # Then terminate only if line matches
         else        : wrSep()           # otherwise just sep
         wrLine()                        # Then output the input
