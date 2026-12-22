@@ -114,7 +114,7 @@ proc zeh(min=0, trim=false, check=false, sort=false, begT=false, endT=false,
     let its = collect(for path in paths: path.mkZHistEntItr(trim))
     var last: ZHistEnt
     for he in kWayMerge(its):
-      if he.cmd.len > min:
+      if he.cmd.len >= min:
         if he != last: outu he
         last = he
 
