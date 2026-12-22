@@ -38,16 +38,16 @@ plot """
 
 proc eLE[T](ts: seq[T], a_ik: seq[float], k: int, gNk0Thresh: float): float =
   result = ts.eLE(a_ik)
-  if (let s = result.gNk0(k, ts, lower=true); s < gNk0Thresh.abs) and dbg:
-    stderr.write &"{s:.4f} < {gNk0Thresh.abs:.4f}; Reject -inf tail\n"
+  if (let s = result.gNk0(k, ts, lower=true); s < gNk0Thresh.abs):
+    if dbg: stderr.write &"{s:.4f} < {gNk0Thresh.abs:.4f}; Reject -inf tail\n"
   else:
     if dbg: stderr.write &"Lower tail infinite\n"               #XXX temporary
     result = if gNk0Thresh>0: T.low else: ts[0] - (ts[min(k, ts.len-1)] - ts[0])
 
 proc eRE[T](ts: seq[T], a_ik: seq[float], k: int, gNk0Thresh: float): T =
   result = ts.eRE(a_ik)
-  if (let s = result.gNk0(k, ts); s < gNk0Thresh.abs) and dbg:  # test stat `s`
-    stderr.write &"{s:.4f} < {gNk0Thresh.abs:.4f}; Reject +inf tail\n"
+  if (let s = result.gNk0(k, ts); s < gNk0Thresh.abs):          # test stat `s`
+    if dbg: stderr.write &"{s:.4f} < {gNk0Thresh.abs:.4f}; Reject +inf tail\n"
   else:
     if dbg: stderr.write &"Upper tail infinite\n"               #XXX temporary
     result= if gNk0Thresh>0: T.high else: ts[^1] + (ts[^1]-ts[^min(k,ts.len-1)])
