@@ -14,9 +14,9 @@ proc wholeEnv(): StringTableRef =
 let envs = wholeEnv()           # Initial environment
 
 proc mkNoD(cmd: seq[string], rules: seq[ApeRule]): seq[bool] =
-  for (kind, _, _) in rules:    # Could dirExists(wd&cmd[i]) in rule eval which
-    if kind in {acArgs,acArgE}: #.. IS more autonomous BUT using model lessens
-      result.setLen cmd.len     #.. rule order dependence, ie. pwd before argE.
+  for (kind, _, _) in rules:          # Could dirExists(wd&cmd[i])in rule eval
+    if kind in{acArgs,acArgE,acArgF}: #..for more autonomy BUT using the model
+      result.setLen cmd.len           #..avoids needing pwd before argE/argF.
       for i in 1 ..< cmd.len: result[i] = not cmd[i].dirExists
       break
 
