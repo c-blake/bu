@@ -2,7 +2,7 @@ Description
 -----------
 
 `stripe` is parallelization/rudimentary job distribution utility and its library
-optimization nano-shell module `bu/execstr`.  It only runs 1 command at a time.
+optimization 1-command-nano-shell module `bu/execstr`.
 
 When commands fit into the restricted nano-shell language, this is about as low
 overhead as any new ELF/executable process creating tool can be (which, yes,
