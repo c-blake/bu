@@ -77,8 +77,8 @@ proc rowFilter(f:File; head,tail,oM:int; ird,eor:char; divr="--\n";sk=true):int=
     type Rec = tuple[cs: cstring; len: int; room: uint]
     template get(r): untyped =
       r.len = c_getdelim(r.cs.addr, r.room.addr, cint(ird), f)
-      inc result
-      r.len + 1 > 0
+      if r.len >= 0: inc result
+      r.len >= 0
     template copy(d, s) = d.setLen s.len; copyMem d.cstring, s.cs, s.len
     template drop(r) = free(r.cs)
     template put(b, r) =  # Buffer to write, Input buffer to drop on write error
@@ -188,8 +188,10 @@ proc tails(head=NRow(), tail=NRow(), bytes=false, outMax=0, follow=false,
       else: stdout.uriteHdr hdrs[i mod hdrs.len]%path
     let f = if path.len > 0: open(path) else: stdin
     let seekable = (try: (setFilePos(f, 0); true) except: false)
-    if bytes: cnt = f.byteFilter(head.n, tail.n, outMax, divider, seekable)
-    else: cnt = f.rowFilter(head.n, tail.n, outMax, ird,eor, divider, seekable)
+    let sk = seekable and Count == 0 # Cntg needs every rec parsed,in `rest` too
+    let oM = if (Count != 0 or eor != ird) and outMax==0: int.high else: outMax
+    if bytes: cnt = f.byteFilter(head.n, tail.n, oM, divider, sk)
+    else: cnt = f.rowFilter(head.n, tail.n, oM, ird,eor, divider, sk)
     if Count != 0: write(Count.cint, $abs(cnt) & "\n")
     if cnt < 0: return 1
     if follow: fs.add (path, f, seekable)
