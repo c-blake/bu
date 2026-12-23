@@ -56,7 +56,7 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
   else:
     var xst: cint
     if waitpid(pid, xst, 0) != pid: quit "saft:waitpid: "&eStr&"\n", 3
-    result = xst.WEXITSTATUS.int
+    result = int(if xst.WIFSIGNALED: 128 + xst.WTERMSIG else: xst.WEXITSTATUS)
     if result == 126: quit "saft:waitpid: kid exec failed\n", 4
 
   var st: Stat                                  # 3) Cmp post-time,maybe restore
