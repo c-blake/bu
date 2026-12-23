@@ -81,24 +81,38 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
     if root.len == 0: continue                  # skip any improper inputs
     var tot = 0'u64
     var doEmit = false  # `root` needs a line not printed by post-recurse
+    var fresh  = false  # current entry not excluded or already counted
+    template u:untyped = (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
+                          lst.stx_blocks*512)   # item use
     forPath(root, 0, true, chase, oneFileSystem, false, err,
             depth, path, nmAt, ino, dt, lst, dfd, dst, did):
+      fresh = false
+      if nmAt > 0 and lst.stx_nlink == 0:  # forPath could not stat this entry
+        inc nErr
+        recFailDefault("du", path)
       if not path.excluded(excls):
         if dereference and dt == DT_LNK:
           if fstatat(dfd, path[nmAt..^1].cstring, lst, 0.cint) != 0:
             nErr += 1   # Best effort only; Just use old `lst` if fstatat fails
-        if countLinks or not saw.containsOrIncl((lst.st_dev, lst.stx_ino)):
-          tot += (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
-                  lst.stx_blocks * 512)
+        fresh = countLinks or not saw.containsOrIncl((lst.st_dev, lst.stx_ino))
+        if fresh:
+          tot += u()
           if nmAt == 0 and lst.stx_mode != 0:
             doEmit = summarize or not S_ISDIR(lst.stx_mode)
     do:
-      let sub = tot - (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
-                       lst.stx_blocks * 512)
+      let show = fresh  # Capture before children overwrite it
+      let sub = tot - u()
     do:
-      if not summarize:
+      if show and not summarize:
         emit(inodes, si, tot - sub, scale, scaleA, path, outEnd)
-    do: recFailDefault("du", path)
+    do:
+      case errno
+      of 0, dents.ENOTDIR, dents.EXDEV, dents.EMFILE, dents.ENFILE: discard
+      else:             # Like GNU, still list a directory we cannot open
+        inc nErr
+        if fresh and not summarize and S_ISDIR(lst.stx_mode):
+          emit(inodes, si, u(), scale, scaleA, path, outEnd)
+      recFailDefault("du", path)
     if doEmit:
       emit(inodes, si, tot, scale, scaleA, root, outEnd)
     if total:
