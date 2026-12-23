@@ -45,7 +45,7 @@ when isMainModule:      # Instantiate above generics as a simple CLI utility
       var (dir, name, ext) = pn.splitPathName(shortestExt=true)
       if ext.len > 0: ext = ext[1..^1]
       var n = parseInt(ext.toMSlice, e)
-      if (e==ext.len and ext.len!=0) and dir.len==0 and n!=0: # integral `ext`
+      if (e == ext.len and ext.len != 0) and n != 0:    # integral `ext`
         rs.add initReservoir[MSlice](n)
         let p = dir/name; os.add if name.len>0: open(p, fmWrite) else: stdout
       else:
