@@ -5,14 +5,14 @@ iterator csplit(s: string, pat: Regex): tuple[body: string, sep: string] =
   ## Iterate over segments of a string split by a pattern, yielding (body,sep)
   ## tuples.  This correctly handles cases where the string does or does not end
   ## in a sep and where all bodies are empty strings.
-  var a, b: int
-  var beg = 0
-  while true:
-    (a, b) = findBounds(s, pat, start = beg)  #s[a..b] if found else (-1,0)
-    if a == -1:
-      break
+  var a, b, beg, at: int
+  while at < s.len:
+    (a, b) = findBounds(s, pat, start = at)
+    if a == -1: break
+    if b < a: at = a + 1; continue      # skip empty matches
     yield (s[beg .. a-1], s[a .. b])
     beg = b + 1
+    at = beg
   if beg < s.len:
     yield (s[beg..^1], "")
 
