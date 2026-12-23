@@ -94,7 +94,7 @@ proc tim(warmup=1, n=6, k=1, m=4, oHead=6, save="", read="", cmds: seq[string],
     for i, name in names:
       if oHead > 0 and i==0: echo fmtUncertain(0.0, e[0].err/e[0].est),"\t",name
       elif i == iMin: echo fmtUncertain(1.0, ferrMin),"\t*",name # min time
-      elif i > 0:                                     # (e[i] - e[0])/e[iMin]
+      else:                                           # (e[i] - e[iMin])/e[iMin]
         e[i].err = sqrt(ferrMin^2 + (e[i].err/e[i].est)^2)
         e[i].est = e[i].est/e[iMin].est
         e[i].err *= e[i].est
