@@ -96,7 +96,7 @@ when isMainModule:
         if fast:
           let z = initZipf(alpha, 1.0, uint(gen.b - gen.a))
           for _ in 1..n:
-            let key = z.sample
+            let key = gen.a.uint + z.sample
             discard stdout.uriteBuffer(key.unsafeAddr, 8)
         else:
           for key in sample(n, alpha, wr, rd, keys):
