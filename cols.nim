@@ -7,7 +7,7 @@ proc cols(input="/dev/stdin", rowDlm='\n', delim="white", output="/dev/stdout",
           colRanges: Ranges) =
   ## Write just some columns of input to output; Memory map input if possible.
   let origin = if O0: 0 else: origin
-  var outFile = open(output, fmWrite)
+  var outFile = if output == "/dev/stdout": stdout else: open(output, fmWrite)
   var colSet = initHashSet[int](colRanges.len)
   if cut:
     for r in colRanges:
@@ -17,7 +17,7 @@ proc cols(input="/dev/stdin", rowDlm='\n', delim="white", output="/dev/stdout",
   for line in mSlices(input, sep=rowDlm, eat='\0'): # RO mmap | 1-use slices
     var wrote = false                   # wrote something &so need sepOut|\n
     sep.split line, cols
-    if cut:
+    if cut:             #XXX Negative indexing here is a mess
       for j, f in cols:
         if (origin + j) in colSet or (origin + j - cols.len) in colSet:
           continue
