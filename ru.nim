@@ -131,7 +131,8 @@ proc report(sno: cint) {.noconv.} =     # handlers get passed the signal number
     if fComm: s.add &"{gap}{nsg} {msn} {mrc} "
     s.add '\n'
   # 1 write+immediate exit ensures 1 print EVEN IF sig delivered DURING report 0
-  exitnow(if write(ofd.cint, s[0].addr, s.len)==s.len: st.WEXITSTATUS else: 99)
+  let code = if WIFSIGNALED(st): 128 + WTERMSIG(st) else: WEXITSTATUS(st)
+  exitnow(if write(ofd.cint, s[0].addr, s.len)==s.len: code else: 99)
 
 let argc {.importc: "cmdCount".}: cint          # On POSIX, not a lib; importc
 let argv {.importc: "cmdLine".}: cstringArray   #..is both simpler & faster.
