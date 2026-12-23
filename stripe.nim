@@ -88,7 +88,7 @@ proc wait(): int =
     i = rsFind(pid)                     # Unfound => not our kid! (Pre-exec)
   nKid -= 1                             # Count kid & accum exit status
   rs[i].pid = 0.Pid                     # Mark run slot free (Maybe unneeded)
-  if WIFEXITED(st): sumSt += WEXITSTATUS(st)
+  if st.WIFEXITED: sumSt += st.WEXITSTATUS elif st.WIFSIGNALED: inc sumSt
   if aft.len > 1:                       # Maybe report rusage
     let t1 = timeOfDay(); var w, ct: Timeval; var pc: string; var mr: string
     if fancy:
