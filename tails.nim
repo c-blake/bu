@@ -144,8 +144,8 @@ proc tails(head=NRow(), tail=NRow(), bytes=false, outMax=0, follow=false,
   ## terminal rows.  "/" alone infers that `n`=numInputs.  `header`, `delimit` &
   ## `divide` all expand `lc` attrs like %[WHITE on_red].
   template hl(s: string): untyped = s.specifierHighlight({},plain,keepPct=false)
-  let ird     = if zeroTerminated: '\0' else: '\n'
-  let eor     = if zeroTerminated: '\0' else: '\n'
+  let ird     = if zeroTerminated: '\0' else: ird
+  let eor     = if zeroTerminated: '\0' else: eor
   let paths   = if paths.len > 0: paths else: @[""]
   let divider = divide.hl & $eor; gDelimit = delimit.hl; gEOR = eor
   var head = head; var tail = tail
