@@ -60,7 +60,8 @@ when isMainModule:      # Instantiate above generics as a simple CLI utility
         else: result = x
       proc del(x: MSlice) = (if mf.mem.isNil: dealloc x.mem else: discard)
       for r in mitems rs: r.add line, dup, del  # PROCESS INPUT
-    var n = rs.len
+    var n = 0
+    for r in rs: (if r.res.len > 0: inc n)
     while n > 0:        # Looping gives round-robin work to ||readers of os
       for j, r in mpairs rs:
         if r.res.len > 0:
