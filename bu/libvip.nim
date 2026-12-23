@@ -36,8 +36,8 @@ whatever validation work), they are at least fast-ish pipe-IO calls.
 This module could grow a large family of `bu/ft`-like tests.  PRs welcome if
 this would help your specific application setting. ]#
 
-const O_DIRECTORY = 0x10000 #[ No words for how lame std/posix support is
-                               to have O_PATH but NOT have O_DIRECTORY. ]#
+var O_DIRECTORY {.importc,header: "fcntl.h".}: cint
+# No words for how lame std/posix is to have O_PATH yet NOT have O_DIRECTORY.
 proc cdable*(path: pointer, nPath: clong): cint {.noconv,exportc,dynlib.} =
   ##[ Needs extra read access on final path component on BSDs & 2 syscalls, but
   said calls are cheap in combination & global state (PWD) isn't altered. ]##
