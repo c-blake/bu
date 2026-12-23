@@ -102,6 +102,5 @@ cmdPfx for A --dir=B cmdPfx for A* patterns; *events* & *wait* are global."""
   for i, arg in args: ns[i] = arg.len - 1; cmds[i] = arg.allocCStringArray
   for (i, nmLen, name) in dqueues(events, dirs):
     if nmLen > 0 or name != nil:
-      if chdir(dirs[i].cstring) == -1: OS !! "chdir \"" & dirs[i] & "\""
       cmds[i][ns[i]] = name                     # Poke ptr char into slot and..
-      discard cmds[i].system(wait)              #..run command, maybe in bkgd
+      discard cmds[i].system(wait, dirs[i])     #..run cmd in dir maybe in bg.
