@@ -61,7 +61,7 @@ proc k1st(size=999, bSize=9999, term='\n', delim='\t', keyI=0, TMLim=100,
     if n != keyI + 1:
       if mMiss in msgs: erru &"k1st: stdin:{nR} missing fields\n"
     else:
-      if fs[keyI].len > 1: fs[keyI].len.dec
+      if fs[keyI].len > 1 and fs[keyI][fs[keyI].len-1] == term: fs[keyI].len.dec
       if not ks.containsOrIncl(fs[keyI]):
         outu ms
         if ms.len > 0 and ms[ms.len-1] != term: outu term
