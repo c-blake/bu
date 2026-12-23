@@ -44,7 +44,7 @@ proc gNk0Thresh*(aFinite: float): float = -ln(-ln(1.0 - aFinite))
 # bootstrapped variance instead.  Such retention helps near-estimate clustering.
 # Samples can fail finite tail tests. Such are dropped (cf importance sampling).
 proc eSE*(x: seq[float]; k, boot, BLimit: int; aFinite: float): float =
-  var wnd = false
+  var wnd = false                       # warned
   let boo = min(boot, int(pow(2.0, float(2*k - 1))))
   if boo < boot: erru "eve: warning: tiny 2k-1=",2*k-1," saturates B=",boot,"\n"
   var st: RunningStat
@@ -57,13 +57,9 @@ proc eSE*(x: seq[float]; k, boot, BLimit: int; aFinite: float): float =
       for i in 0 ..< 2*k-1: b[o+i] = x[o + rand(2*k-2)] # k-2: Leave sample max
       b.sort                            # Only b[o..^2] can be out of order..
       let xF = b.eRE(a)
-      let tFinite = gNk0(xF, k, x)
-      if tFinite > tThresh:
-        if subTry == BLimit:
-          if not wnd: erru "eve: hit BLimit: close to long-tailed\n"; wnd = true
-        else: st.push xF; break
-      else:
-        st.push xF; break
+      if gNk0(xF, k, x) <= tThresh: st.push xF; break # finite tail: keep sample
+      elif subTry == BLimit:            # else: reject this sample & re-try
+        if not wnd: erru "eve: hit BLimit: close to long-tailed\n"; wnd = true
   st.standardDeviationS
 
 type Emit = enum eTail="tail", eBound="bound"
