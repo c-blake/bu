@@ -71,8 +71,8 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
     if access: wnt[0] = had[0]                  # want access to be what we had
     if modify: wnt[1] = had[1]                  # want modify to be what we had
     if wnt != new:                              # Only act if needed; want!=new
-      if verb: erru &"utimensat(\"{file}\", {had}, {flagSt})\n"
-      if utimensat(AT_FDCWD, path, had, flags)!=0:
+      if verb: erru &"utimensat(\"{file}\", {wnt}, {flagSt})\n"
+      if utimensat(AT_FDCWD, path, wnt, flags)!=0:
         erru "saft:utimesat: \"",file,"\": ",eStr,'\n'
     elif verb and (access or modify):
       erru wnt,"==",had,"\n"
