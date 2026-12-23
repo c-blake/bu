@@ -24,8 +24,8 @@ proc sholes(format="", files: seq[string]) =
   ## Show hole & data segments for `files`
   const name = ["data", "hole"]
   let format = if format.len != 0: format else: "$count $path\n$map"
-  let needMap  = "$map"  in format or "${map}"  in format
-  let userTerm = "$zero" in format or "${zero}" in format
+  let needMap  = "$map" in format or "${map}" in format
+  let userTerm = "$nul" in format or "${nul}" in format
   var m: string
   for file in files:
     if (let fd = open(file.cstring, O_RDONLY); fd >= 0):
@@ -45,8 +45,8 @@ proc sholes(format="", files: seq[string]) =
 when isMainModule:
  import cligen;include cligen/mergeCfgEnv;dispatch sholes,cmdName="holes",help={
   "format": """emit format interpolating (braces ok for flush-text):
-  $count : number of data|hole segments
-  $path  : path name of REGULAR FILE from $\*
-  $map   : map of all data&hole segments
-  $zero  : a NUL byte
+  $count: number of data|hole segments
+  $path : path name of REGULAR FILE from $\*
+  $map  : map of all data&hole segments
+  $nul  : a NUL byte
 \"\" => \"$count $path\\n$map\""""}
