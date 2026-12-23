@@ -41,7 +41,8 @@ proc funnel*(fin="", rm=false, term='\n', unterm=add, sec=0.002,
   for sig in [SIGTSTP, SIGSTOP, SIGCONT]: discard sigaction(sig, saRS)
   var bfs = newSeq[BInp](nF)            # Open files we are tracking
   var fdMx, nS: cint                    # select call & return params
-  let tO0 = Timeval(tv_sec: px.Time(sec), tv_usec: Suseconds(sec*1e6))
+  let tO0 = Timeval(tv_sec: px.Time(sec),                           # int part
+                    tv_usec: Suseconds((sec - sec.int.float)*1e6))  # frac part
   var st: Stat                          # Used to check for `fin`
   var done = false                      # flag indicating empty FIFOs => done
   var fR0: TFdSet #; FD_ZERO fR0        # mask of all FIFO fds; Nim auto-zeros
