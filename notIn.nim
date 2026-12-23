@@ -22,7 +22,7 @@ proc doNotIn*(file="", delim='\0', term='\0', pattern="$1", invert=false,
     try:
       for path in walkDirRec(root, filter):
         let pat = path[root.len+1..^1]
-        if (invert and pat in pats) or pat notin pats:
+        if (invert and pat in pats) or (not invert and pat notin pats):
           stdout.write path, term
     except Ce:
       erru "could not recurse into ",root,"\n"
