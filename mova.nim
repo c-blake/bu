@@ -12,7 +12,9 @@ proc cpLoop(sfd, dfd: cint): cint =     # returns 0 by default
     cfor (var off = 0), off < nR, off += nW:
       while (nW=write(dfd, buf[off].addr, nR - off); nW<0 and errno == EINTR):
         discard
-      if nW < 0: e "write fail during copy"; return -1
+      if nW <= 0:
+        e (if nW==0: "0-len write during copy" else: "write fail during copy")
+        return -1
   if nR < 0: e "read fail during copy"; return -1
 
 proc xfsync(fd: cint; einvalOk=false): bool =
