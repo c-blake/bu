@@ -103,7 +103,7 @@ when isMainModule:
             discard stdout.uriteBuffer(key.unsafeAddr, 8)
       else:
         for key in sample(n, alpha, wr, rd, keys): outu $key, "\n"
-    else:
+    elif keys.len > 0:
       for key in sample(n, alpha, wr, rd, keys): outu key, "\n"
 
   include cligen/mergeCfgEnv
