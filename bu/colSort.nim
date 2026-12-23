@@ -5,7 +5,7 @@ proc colSort*(fi, fo: File; iDlm="\t", oDlm='\t', skip=0) =
   let sep = initSep(iDlm)
   var cols: seq[MSlice]
   for (cs, nP1) in fi.getDelims:
-    sep.split(MSlice(mem: cs, len: nP1 - (if cs[nP1]=='\n': 1 else: 0)), cols)
+    sep.split(MSlice(mem: cs, len: nP1 - (if cs[nP1-1]=='\n': 1 else: 0)), cols)
     var wrote = false   # flag saying we wrote & so need to delimit
     for i in 0 ..< min(skip, cols.len):
       if wrote: outu oDlm else: wrote = true
