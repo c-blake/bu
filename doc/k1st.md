@@ -32,7 +32,7 @@ Write stdin rows in-order k)eeping only first keyI-unique rows.  Eg.:
   -b=, --bSize= int       9999  byte pre-size of unique data;Unseekable stdin
   -t=, --term=  char      '\n'  input row terminator byte
   -d=, --delim= char      '\t'  input column delimiter byte
-  -k=, --keyI=  int       0     index of unique key column
+  -k=, --keyI=  int       0     index of unique key start column
   -T=, --TMLim= int       100   min distance between truncation msgs
   -r, --rev     bool      false go backwards from EOF; Seekable stdin
   -m=, --msgs=  set(Msgs) {}    emit to stderr: missing, summary, time

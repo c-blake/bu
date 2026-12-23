@@ -70,7 +70,7 @@ when isMainModule:import cligen;include cligen/mergeCfgEnv; dispatch k1st,help={
   "bSize": "byte pre-size of unique data;Unseekable stdin",
   "term" : "input row terminator byte",
   "delim": "input column delimiter byte",
-  "keyI" : "index of unique key column",
+  "keyI" : "index of unique key start column",
   "TMLim": "min distance between truncation msgs",
   "rev"  : "go backwards from EOF; Seekable stdin",
   "msgs" : "emit to stderr: missing, summary, time"}
