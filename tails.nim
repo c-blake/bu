@@ -76,7 +76,7 @@ proc rowFilter(f:File; head,tail,oM:int; ird,eor:char; divr="--\n";sk=true):int=
     template copy(d, s) = d.setLen s.len; copyMem d[0].addr, s.cs, s.len
     template drop(r) = free(r.cs)
     template put(b, r) =  # Buffer to write, Input buffer to drop on write error
-      let n = b.len
+      let n = when b is cstring: r.len else: b.len
       if b[n-1] == ird: b[n-1] = eor
       if stdout.uriteBuffer(b[0].addr, n) < n:
         r.drop; return -result          # Write error; Return true
