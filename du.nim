@@ -80,6 +80,7 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
   for root in it():
     if root.len == 0: continue                  # skip any improper inputs
     var tot = 0'u64
+    var doEmit = false  # `root` needs a line not printed by post-recurse
     forPath(root, 0, true, chase, oneFileSystem, false, err,
             depth, path, nmAt, ino, dt, lst, dfd, dst, did):
       if not path.excluded(excls):
@@ -89,6 +90,8 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
         if countLinks or not saw.containsOrIncl((lst.st_dev, lst.stx_ino)):
           tot += (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
                   lst.stx_blocks * 512)
+          if nmAt == 0 and lst.stx_mode != 0:
+            doEmit = summarize or not S_ISDIR(lst.stx_mode)
     do:
       let sub = tot - (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
                        lst.stx_blocks * 512)
@@ -96,7 +99,7 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
       if not summarize:
         emit(inodes, si, tot - sub, scale, scaleA, path, outEnd)
     do: recFailDefault("du", path)
-    if summarize:
+    if doEmit:
       emit(inodes, si, tot, scale, scaleA, root, outEnd)
     if total:
       grandTot += tot
