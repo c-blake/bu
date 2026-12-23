@@ -58,7 +58,9 @@ proc rowFilter(f:File; head,tail,oM:int; ird,eor:char; divr="--\n";sk=true):int=
     try: f.setFilePos mf.mslc.len except: discard # In case of a later `track`
     var n = mf.mslc.len.csize_t
     var e = mf.mslc.mem; var E: pointer # Current & NEXT End of record ptrs
-    for i in 0..tail:                   # File termination => start @0 not 1
+    let unterm = n > 0 and mf.mslc.mem.toCstr[n-1] != ird
+    if unterm: nPut.dec                 # File termination => start @0 not 1
+    for i in 0..<(tail + int(not unterm)):
       E = cmemrchr(mf.mslc.mem, ird, n)
       if E.isNil: e = mf.mslc.mem; break
       else: e = E; n = csize_t(e -! mf.mslc.mem)
