@@ -46,7 +46,7 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
   for i in 0 ..< cmd.len: cL[i] = cmd[i].cstring
   for i, file in files:
     if fstatat(AT_FDCWD, file.cstring, sts[i], flags) != 0:
-      erru "saft:fstatat:Bef: \"",file,"\": ",eStr,'\n'
+      erru "saft:fstatat:Bef: \"",file,"\": ",eStr,'\n'; quit 1
     cL[cmd.len + i] = files[i].cstring
 
   let pid = vfork()                             # 2) Run the program on inputs
