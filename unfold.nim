@@ -46,6 +46,7 @@ proc unfold(sep="\t", n=0, before="", after="", ignore=false, extended=false) =
         if rx in str: wrEOL()           # Then terminate only if line matches
         else        : wrSep()           # otherwise just sep
         wrLine()                        # Then output the input
+        need = true                     #..which still needs an EOL
   else: Help !! "Set `n` | `before` | `after`; Full $HELP"
   if need: wrEOL()      # May need final \n (non-delimiting sep gives user clue)
 
