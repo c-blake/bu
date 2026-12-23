@@ -68,8 +68,8 @@ proc bg(cmd: string; seqNo, i, tot: int): Pid =
   putEnv("STRIPE_SLOT", $i)             # This & next both cycle over small sets
   if rs[i].sub.len != 0:                #..So, could maybe be optimized to save
     putEnv("STRIPE_SUB", rs[i].sub)     #..0.5-1 microsec so per kid launch.
-  var pid: Pid = vfork()                # MUST BE C-ish between vfork & exec
-  if pid == -1: exitnow(3)              # vfork failed! => DIE NOW
+  var pid: Pid = fork()                 # vfork() is cheap, but too constrained
+  if pid == -1: exitnow(3)              # fork failed! => DIE NOW
   if pid != 0: return pid               # Parent returns
   if binsh:                             # Replace kid w/my "execstr" of cmd
     if execStr(cmd) == 0: exitnow(0)    # Auto-fallback to /bin/sh -c 'cmd'
