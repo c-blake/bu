@@ -56,7 +56,8 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
   else:
     var xst: cint
     if waitpid(pid, xst, 0) != pid: quit "saft:waitpid: "&eStr&"\n", 3
-    if xst.WEXITSTATUS.int == 126: quit "saft:waitpid: kid exec failed\n", 4
+    result = xst.WEXITSTATUS.int
+    if result == 126: quit "saft:waitpid: kid exec failed\n", 4
 
   var st: Stat                                  # 3) Cmp post-time,maybe restore
   var failedSet = false
