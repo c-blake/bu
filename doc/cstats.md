@@ -35,6 +35,6 @@ Available stats (ms if none given)..
   -u=, --unity= string "$val0${pm}$err0"            near unity format
   -s=, --sci=   string "($valMan $pm $errV)$valExp" scientific format
   -j=, --join=  string ","                          intern st-delim for 1-row
-  -m=, --min=   int    0                            use min-most numbers
+  -m=, --min=   int    0                            use min-most numbers(=>!max)
   -M=, --max=   int    0                            use max-most numbers
 ```
