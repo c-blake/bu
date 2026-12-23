@@ -44,7 +44,7 @@ proc prepTrueRan(x: var seq[int], n: int) =
   else: quit "true random is Linux-only", 1
 
 proc runTrue(x: seq[int], nAcc: int): int =
-  for i in 1..nAcc: result += x[tru[i]]
+  for i in 1..nAcc: result += x[tru[i mod tru.len]]
 
 proc fmt(x=0.0, n=3): auto = formatFloat(x, ffDecimal, range[-1..32](n))
 
