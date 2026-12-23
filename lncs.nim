@@ -11,7 +11,7 @@ proc lncs(paths: seq[string], file="", dlm='\n', recurse=1, chase=false, # in
           nEcho= -1, noDot=false, outDlm="\t", endOut="\n"): int =       # out
   ## Print hard link clusters within paths of maybe-chasing, maybe-recursive
   ## closure of the UNION of ``roots`` and optional ``dlm``-delimited input
-  ## ``file`` (stdin if "-"|if "" & stdin not a tty).  Exit code is min(255,
+  ## ``file`` (stdin if "-"|if "" & stdin not a tty).  Exit code is min(127,
   ## num.clusters >= thresh).  Eg., ``find -print0|lncs -d\\0 -o '' -e ''``
   ## makes a report reliably splittable on double-NUL then single-NUL for
   ## fully general path names while ``lncs -ls -n0 -r0 /`` echoes a summary.
