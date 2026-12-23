@@ -80,6 +80,7 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
     if cInode and st.st_ctim != sts[i].st_ctim and not failedSet:
       if verb: erru &"ctimeNsAt(\"{file}\", {sts[i].st_ctim}, {flagSt})\n"
       failedSet = ctimeNsAt(AT_FDCWD, path, sts[i], flags)
+  exitnow result.cint                     # cligen clamps to 127, hiding signals
 
 when isMainModule: include cligen/mergeCfgEnv; dispatch saft, help={
   "cmdFiles": "[--] `cmd opts&args..` -- `files to preserve times`",
