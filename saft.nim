@@ -21,9 +21,9 @@ proc ctimeNsAt*(dirfd: cint; path: cstring; st: Stat; flags: cint): bool =
     discard rename(path, t.cstring) # Updates ctim without altering mtim
     discard rename(t.cstring, path)
   elif fchownat(AT_FDCWD, path, st.st_uid, st.st_gid, flags)!=0: # Can be slow
-    erru "saft:fchownat: \"",path,"\": ",eStr,'\n'  # Also, can fail on net FS..
-    return true                                     #..or where root inadequate
-  if clock_settime(CLOCK_REALTIME, now) != 0:           # Q: Add a guess?
+    erru "saft:fchownat: \"",path,"\": ",eStr,'\n'  # Can fail on net FS or if..
+    result = true                                   #..root inadequate. RESTORE
+  if clock_settime(CLOCK_REALTIME, now) != 0:           # Q: Add a dt guess?
     erru "saft:clock_settime: ",eStr,'\n'
     return true
 
