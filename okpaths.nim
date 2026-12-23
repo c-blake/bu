@@ -41,7 +41,8 @@ for shf in countup(0, paramCount()-1, 5):
   var did: HashSet[Ino]
   for e in paramStr(1+shf).getEnv.split(delim):
     let ec = e.cstring
-    if stat(ec, st) == 0 and st.st_mode.kind in kinds and access(ec, prms) == 0:
+    if (if 'l' in kinds: lstat(ec, st) else: stat(ec, st)) and
+       st.st_mode.kind in kinds and access(ec, prms) == 0:
       if dedup == 'F':            # F)irst retention
         if st.st_ino notin did:   # Only add if have not already
           res.add e
