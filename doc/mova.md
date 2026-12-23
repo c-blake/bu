@@ -14,8 +14,13 @@ mova SRC DST | mova -h
 
 Like `mv` (1), try `rename` (2) first - already atomic on same FS mount.  On
 `EXDEV`, `mova` falls back to copy to a tmp file in DST's dir + atomic rename +
-`fsync` + unlink `SRC` where `ENOSPC` is a possible failure.  Preserves `SRC`
-owner, perm bits & [am]time (usually all that's needed for placement idioms).
+`fsync` + unlink `SRC` where `ENOSPC` is a possible failure.  Cross-FS fallback
+only supports regular files; it follows source symlinks rather than preserving
+them.  Preserves `SRC` owner, perm bits & [am]time on a best-effort basis.
+
+If unlinking `SRC` fails after the destination has been committed, `mova`
+reports failure (exit status 11); `DST` is nevertheless already in place and
+`SRC` remains.
 
 # Example: Edit a file w/\0 rather than \n row termination
 
