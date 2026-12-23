@@ -85,7 +85,8 @@ proc cstats*(delim="white", table="", hsep="strip", pm=" +- ", exp = -2..4,
     for j, con in labs:
       if nums[j].len > 0:               # Numeric
         if doSort: nums[j].sort
-        let bs = nums[j].filter(doSort, min, max).basicStats
+        nums[j] = nums[j].filter(doSort, min, max)
+        let bs = nums[j].basicStats
         for i, ex in stats:
           if i > 0: stdout.write join
           stdout.write ex.toStr(con, bs, nums[j])
