@@ -7,10 +7,10 @@ iterator csplit(s: string, pat: Regex): tuple[body: string, sep: string] =
   ## in a sep and where all bodies are empty strings.
   var a, b, beg, at: int
   while at < s.len:
-    (a, b) = findBounds(s, pat, start = at)
-    if a == -1: break
-    if b < a: at = a + 1; continue      # skip empty matches
-    yield (s[beg .. a-1], s[a .. b])
+    (a, b) = findBounds(s, pat, start=at) # s[a..b] if found
+    if a == -1: break                     # not found
+    if b < a: at = a + 1; continue        # skip empty matches
+    yield (s[beg .. a-1], s[a..b])
     beg = b + 1
     at = beg
   if beg < s.len:
