@@ -50,25 +50,29 @@ template rest(r) =    # Input buffer to drop on write error
       if n < buf.len: break
 
 proc rowFilter(f:File; head,tail,oM:int; ird,eor:char; divr="--\n";sk=true):int=
-  var nPut = oM
   if sk and head == 0 and tail > 0 and eor == ird: #XXX Adapt to head<0 & etc.
-    if nPut > 0: inc nPut
     let mf = mopen(f.getFileHandle)             # Zero size seekable =>
     if mf == nil: return -int(mf.fi.size > 0)   #..no-ops without err.
     try: f.setFilePos mf.mslc.len except: discard # In case of a later `track`
     var n = mf.mslc.len.csize_t
     var e = mf.mslc.mem; var E: pointer # Current & NEXT End of record ptrs
     let unterm = n > 0 and mf.mslc.mem.toCstr[n-1] != ird
-    if unterm: nPut.dec                 # File termination => start @0 not 1
     for i in 0..<(tail + int(not unterm)):
       E = cmemrchr(mf.mslc.mem, ird, n)
       if E.isNil: e = mf.mslc.mem; break
       else: e = E; n = csize_t(e -! mf.mslc.mem)
-      nPut.dec; if nPut == 0: break     # Simulated EOF @put-enough
     if not E.isNil: e = e +! 1          # Ordinary 0..tail loop exit; jump ird
-    let m = int(mf.mslc.mem +! mf.mslc.len -! e)
+    var m = int(mf.mslc.mem +! mf.mslc.len -! e)
+    if oM > 0:                          # Like streaming path, keep *1st* `oM`
+      var k = 0
+      for _ in 1..oM:
+        let nl = cmemchr(e +! k, ird, csize_t(m - k))
+        if nl.isNil: k = m; break
+        k = (nl -! e) + 1
+      m = k
     if stdout.uriteBuffer(e, m) < m: return -result
   else:                                 # TODO Handle EWOULDBLOCK
+    var nPut = oM
     proc free(pointr: cstring) {.importc, header: "stdlib.h".}
     type Rec = tuple[cs: cstring; len: int; room: uint]
     template get(r): untyped =
