@@ -19,7 +19,7 @@ proc most(x: seq[float]; sign, n: int): seq[float] =
 proc filter(x: seq[float]; didSort: bool; min, max: int): seq[float] =
   let (min, max) = (system.min(x.len - 1, min), system.min(x.len - 1, max))
   if   min > 0: (if didSort: x[0..min-1] else: x.most(-1, min))
-  elif max > 0: (if didSort: x[max..^1]  else: x.most(+1, max))
+  elif max > 0: (if didSort: x[^max..^1]  else: x.most(+1, max))
   else: x # Unneeded copy, but eh..This is not for "big" data.
 
 proc cstats*(delim="white", table="", hsep="strip", pm=" +- ", exp = -2..4,
