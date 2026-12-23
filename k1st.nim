@@ -21,12 +21,14 @@ oatCounted c, Keys, c.nUsed; oatSeq Keys, dat   # make counted & resizable
 
 var nR, trunc = 0; var tmLimit = 100; var reverse=false; var mf: MFile
 iterator records(term: char): MSlice =
+  proc incTerm(s: MSlice): MSlice =     # Include `term` if it is mapped
+    result = s; if (s.mem +! s.len) -! mf.mem < mf.len: inc result.len
   if mf.mem.isNil:
     for (rec, nRec) in stdin.getDelims(term): yield MSlice(mem: rec, len: nRec)
   elif reverse:
-    for s in mf.mslc.mSlicesReversed(term): (var s=s; s.len.inc; yield s)
+    for s in mf.mslc.mSlicesReversed(term): yield s.incTerm
   else:
-    for s in mf.mslc.mSlices(term): (var s=s; s.len.inc; yield s)
+    for s in mf.mslc.mSlices(term): yield s.incTerm
 
 proc containsOrIncl(ks: var Keys, k: MSlice): bool =
   var k = k
