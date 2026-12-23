@@ -3,7 +3,7 @@ import std/[math, strutils, algorithm, heapqueue], cligen/strUt,
 when not declared(stdin): import std/[syncio, formatfloat]
 
 proc needToSort(stats: seq[string]): bool =
-  for ex in stats: (if ex.startsWith("q"): return true)
+  for ex in stats: (if 'q' in ex: return true)
 
 proc valueSpace(ex: string): bool = ex.startsWith("q") or ex.startsWith("m")
 
