@@ -70,8 +70,8 @@ when isMainModule:
              "recurse" : "max recursion depth for any dir in `paths`",
              "chase"   : "follow symbolic links to dirs in recursion",
              "xdev"    : "block recursion across device boundaries",
-             "owner"   : "owner to set; may need root; defl=self",
-             "group"   : "group owner to set; defl=primaryGid(self)",
+             "owner"   : "owner to set; may need root; defl=unchanged",
+             "group"   : "group owner to set; defl=unchanged",
              "dirPerm" : "permission mask for dirs",
              "filePerm": "permission mask for files",
              "execPerm": "permission mask for u=x files" })

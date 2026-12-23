@@ -1,6 +1,4 @@
-Motivation
-----------
-
+# Motivation
 On multi-user systems and servers filesystem permissions can matter.  Often one
 wants a restrictive umask (e.g. 077) for file/directory creation as a "safe
 default".  Then sometimes you want to "open up" perms on some entire file
@@ -12,8 +10,7 @@ user-executable files differently option.  One can do wrapper scripts with
 One can also do fancy Zsh recursive globbing like `**(.x)`, but at least to
 me the ergonomics of `chom` are better than either of these options.
 
-Usage
------
+# Usage
 ```
   chom [optional-params] [paths: string...]
 
@@ -29,8 +26,9 @@ Options:
   -r=, --recurse=  int    0     max recursion depth for any dir in paths
   -c, --chase      bool   false follow symbolic links to dirs in recursion
   -x, --xdev       bool   false block recursion across device boundaries
-  -o=, --owner=    string ""    owner to set; may need root; defl=self
-  -g=, --group=    string ""    group owner to set; defl=primaryGid(self)
+  -o=, --owner=    string ""    owner to set; may need root; defl=unchanged
+  -g=, --group=    string ""    group owner to set; defl=unchanged
   -d=, --dirPerm=  Perm   2755  permission mask for dirs
   -f=, --filePerm= Perm   664   permission mask for files
   -e=, --execPerm= Perm   775   permission mask for u=x files
+```
