@@ -36,16 +36,16 @@ proc uriteBuffer(f: File, buffer: pointer, len: Natural): int =
 proc uriteHdr*(f: File, h: string) =
   if gDelimit.len > 0 and h[0] != gEOR and gLast != gEOR:
     let sep = gDelimit & $gEOR
-    discard uriteBuffer(f, sep[0].addr, sep.len)
-  if h.len > 0: discard tails.uriteBuffer(f, h[0].addr, h.len)
+    discard uriteBuffer(f, sep.cstring, sep.len)
+  if h.len > 0: discard tails.uriteBuffer(f, h.cstring, h.len)
 
 template rest(r) =    # Input buffer to drop on write error
   if nPut > 0: (var r: Rec; while r.get: put r.cs, r) # Either keep parsing..
   else:                                               #..or fast big buffer rest
     var buf = newString(65536)
     while true:         # Nixing stdio use can elim work; Also sendfile/splice?
-      let n = f.ureadBuffer(buf[0].addr, buf.len)
-      if n > 0 and stdout.uriteBuffer(buf[0].addr, n) < n:
+      let n = f.ureadBuffer(buf.cstring, buf.len)
+      if n > 0 and stdout.uriteBuffer(buf.cstring, n) < n:
         r.drop; return -result            # Write Error => flip accum sign
       if n < buf.len: break
 
@@ -73,16 +73,16 @@ proc rowFilter(f:File; head,tail,oM:int; ird,eor:char; divr="--\n";sk=true):int=
       r.len = c_getdelim(r.cs.addr, r.room.addr, cint(ird), f)
       inc result
       r.len + 1 > 0
-    template copy(d, s) = d.setLen s.len; copyMem d[0].addr, s.cs, s.len
+    template copy(d, s) = d.setLen s.len; copyMem d.cstring, s.cs, s.len
     template drop(r) = free(r.cs)
     template put(b, r) =  # Buffer to write, Input buffer to drop on write error
       let n = when b is cstring: r.len else: b.len
-      if b[n-1] == ird: b[n-1] = eor
+      if b[n-1] == ird: b[n-1] = eor    # delim.len > 0 makes this & next safe
       if stdout.uriteBuffer(b[0].addr, n) < n:
         r.drop; return -result          # Write error; Return true
       nPut.dec; if nPut==0: return      # Simulated EOF @put-enough
     template divide(r) =
-      if divr.len > 0 and stdout.uriteBuffer(divr[0].addr, divr.len) < divr.len:
+      if divr.len > 0 and stdout.uriteBuffer(divr.cstring, divr.len) < divr.len:
         r.drop; return -result          # Write error; Return true
     headTail Rec, string, get, put, copy, drop, rest, head, tail, divide
 
@@ -103,7 +103,7 @@ proc byteFilter(f: File; head,tail,oM: int; divr="--\n"; sk=true): int =
     if putchar(b.cint) < 0: return -result # Write error; Return < 0
     nPut.dec; if nPut==0: return        # Simulated EOF @put-enough
   template divide(r) =  #XXX byteFilter:divide should maybe just use gDelimit
-    if divr.len > 0 and stdout.uriteBuffer(divr[0].addr, divr.len) < divr.len:
+    if divr.len > 0 and stdout.uriteBuffer(divr.cstring, divr.len) < divr.len:
       r.drop; return -result            # Write error; Return < 0
   headTail Rec, char, get, put, copy, drop, rest, head, tail, divide
 
@@ -115,10 +115,10 @@ proc track(fs: Files; bytes,doHeaders: bool; hdrs: seq[string]; slp: float) =
     for i, (path, f, seekable) in pairs fs:
       if seekable:
         while true:
-          let n = f.ureadBuffer(buf[0].addr, buf.len)
+          let n = f.ureadBuffer(buf.cstring, buf.len)
           if doHeaders and n>0 and i != i0:
             stdout.uriteHdr hdrs[i mod hdrs.len]%path; i0 = i
-          if n>0 and stdout.uriteBuffer(buf[0].addr, n)<n: quit 1 # WrErr=>die
+          if n>0 and stdout.uriteBuffer(buf.cstring, n)<n: quit 1 # WrErr=>die
           if n<buf.len: break
       else:           #TODO select to see if ready, then like above, but only
         discard       #..loop until EWOULDBLOCK.
