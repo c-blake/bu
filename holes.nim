@@ -49,4 +49,4 @@ when isMainModule:
   $path  : path name of REGULAR FILE from $\*
   $map   : map of all data&hole segments
   $zero  : a NUL byte
-\"\" => \"$count\\t$path\\n$map\\n\""""}
+\"\" => \"$count $path\\n$map\""""}
