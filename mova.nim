@@ -65,6 +65,7 @@ proc mova*(srcDst: seq[string]): int =
   if rename(tmpl.cstring, d.cstring) != 0: e "final rename fail"; return 10
   if not xfsync(Dfd, einvalOk=true): e "fsync dirname(dst) fail"; clo; return 2
   clo
-  if s.cstring.unlink != 0: e "unlink(src=\"" & s & "\") fail (but wrote dst)"
+  if s.cstring.unlink != 0:
+    e "unlink(src=\"" & s & "\") fail (but wrote dst)"; return 11
 
 when isMainModule: import cligen; dispatch mova, help={"srcDst": "*SRC* *DST*"}
