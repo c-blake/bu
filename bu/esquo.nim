@@ -34,6 +34,6 @@ proc escape*(f: File, s: SomeString, esc='\\', need={'\0'..'\x7F'}) =
 proc emit*(f: File, s: SomeString, qmode=eqNeed, esc='\\') =
   ## Emit `s` to `f`, quoting or escaping as specified.
   case qmode
-  of eqNeed: (if needQuo in s: stdout.sQuote s else: stdout.urite s)
-  of eqAlways: stdout.sQuote s
-  of eqEscape: stdout.escape s
+  of eqNeed: (if needQuo in s: f.sQuote s else: f.urite s)
+  of eqAlways: f.sQuote s
+  of eqEscape: f.escape s
