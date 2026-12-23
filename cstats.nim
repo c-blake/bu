@@ -1,4 +1,4 @@
-import std/[math, strutils, algorithm, heapqueue], cligen/strUt,
+import std/[math, strutils, sequtils, algorithm, heapqueue], cligen/strUt,
        adix/mvstat, fitl/qtl, bu/labFloats
 when not declared(stdin): import std/[syncio, formatfloat]
 
@@ -40,8 +40,15 @@ proc cstats*(delim="white", table="", hsep="strip", pm=" +- ", exp = -2..4,
   var (labs, nums) = labFloats(stdin, initSep(delim))
   strUt.pmDfl = pm
 
+  var vary: bool                        # Set per column *before* any trimming
+  proc reduce(x: var seq[float]): BasicStats[float] =
+    vary = x.anyIt(it != x[0])          # Early exits unless constant
+    if doSort: x.sort
+    x = x.filter(doSort, min, max)
+    x.basicStats
+
   proc toStr(ex, con: string, bs: BasicStats[float], x: seq[float]): string =
-    if bs.min == bs.max:                # Numeric but non-varying
+    if not vary:                        # Numeric but non-varying
       if ex.valueSpace: con else: "0"   # value space=>unparsed; variation=>"0"
     elif ex.startsWith("q") and(let q=parseFloat(ex[1..^1]); 0.0<=q and q<=1.0):
       $x.quantile(q)                    # TODO precision/format controls?
@@ -70,9 +77,7 @@ proc cstats*(delim="white", table="", hsep="strip", pm=" +- ", exp = -2..4,
         if hdr.len > 0:
           hdrs.add if doStrip: hdr.strip else: hdr
           hdr.setLen 0
-        if doSort: nums[j].sort
-        nums[j] = nums[j].filter(doSort, min, max)
-        let bs = nums[j].basicStats
+        let bs = reduce(nums[j])
         for i, ex in stats: rows[i].add ex.toStr(con, bs, nums[j])
       else:                             # Non-Numeric
         if hdr.len > 0: hdr.add hsep
@@ -84,9 +89,7 @@ proc cstats*(delim="white", table="", hsep="strip", pm=" +- ", exp = -2..4,
   else:                                 # Single row format for data reduction
     for j, con in labs:
       if nums[j].len > 0:               # Numeric
-        if doSort: nums[j].sort
-        nums[j] = nums[j].filter(doSort, min, max)
-        let bs = nums[j].basicStats
+        let bs = reduce(nums[j])
         for i, ex in stats:
           if i > 0: stdout.write join
           stdout.write ex.toStr(con, bs, nums[j])
