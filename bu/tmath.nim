@@ -97,7 +97,7 @@ proc toHMS*(seconds: float): HMS =
   result.sign   = if seconds < 0: -1 else: +1
   result.hour   =  sec div 3600
   result.minute = (sec - result.hour * 3600) div 60
-  result.second = seconds - float(result.hour * 3600 + result.minute * 60)
+  result.second = sec - float(result.hour * 3600 + result.minute * 60)
 
 proc addHMS*(args: seq[string]): HMS =
   ## HMS sum of HMS ``args[0]`` and HMS ``args[1]`` (quote "space-")
