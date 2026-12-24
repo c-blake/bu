@@ -40,8 +40,8 @@ proc adorn(colNums: seq[int], origin=1, O0=false, prefix=ess, suffix=ess,
           if suffix.len > par and suffix[par].len > 0: o.urite suffix[par]
           inc par
         else: o.urite fs[j].ms
-    o.urite "\n"        # Should maybe just extend final MSlice to include line
-                        # end, carefully preserving unterminated whole files.
+    o.urite rowDlm      # Should maybe just extend final MSlice to keep EOrow,
+                        # carefully preserving unterminated whole files.
 when isMainModule: dispatch adorn, help={
   "colNums": "`colNums` (`origin`-origin column numbers)",
   "origin": "origin for `colNums`; 0 => signed indexing",
@@ -49,6 +49,6 @@ when isMainModule: dispatch adorn, help={
   "prefix": "strings to prepend to listed columns",
   "suffix": "strings to append to listed columns",
   "input" : "path to mmap|read as input; \"\" => stdin",
-  "rowDlm": "`input` *row* delimiter character",
-  "delim" : "`input` *field* dlm chars; len>0=>fold;w=white",
+  "rowDlm": "IO *row* delimiter character",
+  "delim" : "IO *field* dlm chars; len>0=>fold;w=white",
   "output": "path to write output file; \"\" => stdout"}, short={"output":'o'}

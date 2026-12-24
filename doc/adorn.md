@@ -27,13 +27,12 @@ Options:
   -p=, --prefix= strings {}    strings to prepend to listed columns
   -s=, --suffix= strings {}    strings to append to listed columns
   -i=, --input=  string  ""    path to mmap|read as input; "" => stdin
-  -r=, --rowDlm= char    '\n'  input row delimiter character
-  -d=, --delim=  string  "w"   input field dlm chars; len>0=>fold;w=white
+  -r=, --rowDlm= char    '\n'  IO row delimiter character
+  -d=, --delim=  string  "w"   IO field dlm chars; len>0=>fold;w=white
   -o=, --output= string  ""    path to write output file; "" => stdout
 ```
 
 # Examples
-
 Add an explicit field label somewhere (possibly for additional post-processing):
 ```sh
 seq 1 9 | adorn -p 'label: ' 1
