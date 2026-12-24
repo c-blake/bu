@@ -52,12 +52,12 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
   let pid = vfork()                             # 2) Run the program on inputs
   case pid
   of -1: quit "saft:vfork: "&eStr, 2
-  of 0: (if execvp(cmd[0].cstring, cL)!=0: quit "saft:execvp: "&eStr&"\n", 126)
+  of 0:
+    discard execvp(cmd[0].cstring,cL);erru "saft:execvp: ",eStr,"\n";exitnow 126
   else:
     var xs: cint
     if waitpid(pid, xs, 0) != pid: quit "saft:waitpid: "&eStr&"\n", 3
-    result=int(if xs.WIFSIGNALED: 128+xs.WTERMSIG else: max(125,xs.WEXITSTATUS))
-    if result == 126: quit "saft:waitpid: kid exec failed\n", 4
+    result = int(if xs.WIFSIGNALED: 128+xs.WTERMSIG else: xs.WEXITSTATUS)
 
   var st: Stat                                  # 3) Cmp post-time,maybe restore
   var failedSet = false
