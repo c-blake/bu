@@ -94,12 +94,20 @@ jobs:
           merge-multiple: true
 
       - name: Create Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          shopt -s nullglob
+          assets=(dist/*.{tar.gz,zip})
+          printf '%s\n' "${assets[@]}"
+          if (( ${#assets[@]} == 0 )); then
+            echo "::error::No release assets found in dist/"
+            exit 1
+          fi
           gh release create "${{ github.ref_name }}" \
             --title "${{ github.ref_name }}" \
             --notes "Release" \
             --draft=false \
             --prerelease=false \
-            dist/*.tar.gz dist/*.zip
+            "${assets[@]}"
