@@ -42,7 +42,7 @@ only tools, but some may be more cross-platform.
 
 [cbtm - Back up & restore new Linux b-time stamps (creation/birth)](doc/cbtm.md)
 
-[dirt - Recursively set dir time stamp to oldest of members](doc/dirt.md)
+[dirt - Recursively set dir time stamp to that of newest entry](doc/dirt.md)
 
 [fage - file age according to various timestamps/rules](doc/fage.md)
 

@@ -21,7 +21,7 @@ when defined(Windows):
 # "mova",       # move that remains atomic across EXDEV, but may fail with ENOSPC
 
 # "cbtm",       # Back up & restore new Linux b-time stamps (creation/birth)
-# "dirt",       # Recursively set dir time stamp to oldest of members
+# "dirt",       # Recursively set dir time stamp to that of newest entry
   "fage",       # file age according to various timestamps/rules
 # "newest",     # b-time supporting \`find -printf|sort|tail\`
 # "since",      # b-time supporting \`find -Xnewer\`
@@ -108,7 +108,7 @@ else:
   "mova",       # move that remains atomic across EXDEV, but may fail with ENOSPC
 
   "cbtm",       # Back up & restore new Linux b-time stamps (creation/birth)
-  "dirt",       # Recursively set dir time stamp to oldest of members
+  "dirt",       # Recursively set dir time stamp to that of newest entry
   "fage",       # file age according to various timestamps/rules
   "newest",     # b-time supporting \`find -printf|sort|tail\`
   "since",      # b-time supporting \`find -Xnewer\`
