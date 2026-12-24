@@ -169,7 +169,9 @@ proc tails(head=NRow(), tail=NRow(), bytes=false, outMax=0, follow=false,
                else: terminalHeight()
   if head.kind == fitN and head.n == 0: head.n = paths.len
   if tail.kind == fitN and tail.n == 0: tail.n = paths.len
-  elif tail.kind == plusN: head.n = 1-tail.n; tail.kind = doN; tail.n = 0
+  elif tail.kind == plusN:              # +0|+1 => emit it all
+    head.n = if tail.n > 1: 1 - tail.n else: int.high
+    tail.kind = doN; tail.n = 0
   if head.kind==fitN and tail.kind==fitN: # Approximate; Could be enhanced. E.g.
     let nSep = divider.count(eor)         #.. -h2/ -t/ => 2x more hd than tl.
     let n2 = height.nToFit(nH1+nSep, nH+nSep*(paths.len-1), max(head.n, tail.n))
@@ -179,14 +181,17 @@ proc tails(head=NRow(), tail=NRow(), bytes=false, outMax=0, follow=false,
   var firstHeader = true
   var fs: Files                         # For tails --follow
   var cnt: int                          # Row|byte count from (row|byte)Filter
+  var nErr = 0
   for i, path in pairs paths:
+    var f = stdin
+    if path notin ["", "-"] and not f.open(path):
+      erru "tails: cannot open \"",path,"\"\n"; nErr = 1; continue
     if doHeaders:
-      let path = if path.len > 0: path else: "standard input"
+      let path = if path notin ["", "-"]: path else: "standard input"
       if firstHeader:                   # Strip only leading newlines
         firstHeader = false
         stdout.uriteHdr hdr1%path
       else: stdout.uriteHdr hdrs[i mod hdrs.len]%path
-    let f = if path.len > 0: open(path) else: stdin
     let seekable = (try: (setFilePos(f, 0); true) except: false)
     let sk = seekable and Count == 0 # Cntg needs every rec parsed,in `rest` too
     let oM = if (Count != 0 or eor != ird) and outMax==0: int.high else: outMax
@@ -194,9 +199,12 @@ proc tails(head=NRow(), tail=NRow(), bytes=false, outMax=0, follow=false,
     else: cnt = f.rowFilter(head.n, tail.n, oM, ird,eor, divider, sk)
     if Count != 0: write(Count.cint, $abs(cnt) & "\n")
     if cnt < 0: return 1
-    if follow: fs.add (path, f, seekable)
+    if follow and seekable:             # Like GNU, ignore -f on pipes
+      if head.n == 0 and tail.n == 0: f.setFilePos(0, fspEnd)
+      fs.add (path, f, seekable)
     elif f != stdin: f.close
-  if follow: fs.track bytes, doHeaders, hdrs, sleepInterval
+  if fs.len > 0: fs.track bytes, doHeaders, hdrs, sleepInterval
+  return nErr
 
 when isMainModule:
   import cligen, cligen/[argcvt, cfUt]  # ArgcvtParams&friends, cfToCL,envToCL
@@ -222,14 +230,14 @@ when isMainModule:
         if clp == "--": break           # Also translate -z -> -i\0 \e\0
         if   clp.startsWith("-n"): clp = "-h"  & clp[2..^1]
         elif clp.startsWith("-c"): clp = "-ch" & clp[2..^1]
-        elif not clp.someNonDecimal: clp = "-h" & clp[1..^1]
+        elif clp != "-" and not clp.someNonDecimal: clp = "-h" & clp[1..^1]
     elif cn == "tail":
       result = "-t10" & result
       for clp in mitems result:
         if clp == "--": break           # Also translate -z -> -i\0 \e\0
         if   clp.startsWith("-n"): clp = "-t"  & clp[2..^1]
         elif clp.startsWith("-c"): clp = "-ct" & clp[2..^1]
-        elif not clp.someNonDecimal: clp = "-t" & clp[1..^1]
+        elif clp != "-" and not clp.someNonDecimal: clp = "-t" & clp[1..^1]
 
   proc argParse*(dst: var NRow, dfl: NRow; a: var ArgcvtParams): bool =
     let s = a.val.strip                 # Accept tail -n/3, tail -n+2, head -n5

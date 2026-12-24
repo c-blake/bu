@@ -24,7 +24,7 @@ proc parseSize(size: string): int64 =
 proc getScale(bytes, kilo, mega, giga, tera, peta, si, humanReadable: bool,
               blockSize: string): uint64 =
   if blockSize.len > 0: return uint64(blockSize.parseSize)
-  if humanReadable: return 0
+  if humanReadable or si and not (kilo or mega or giga or tera or peta): return 0
   if bytes: return 1            # Check for conflicting unit scale settings?
   if kilo and si: return 1000'u64
   if mega and si: return 1_000_000'u64
@@ -73,7 +73,7 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
   var grandTot = 0'u64
   let scale    = getScale(bytes, kilo, mega, giga, tera, peta, si,
                           humanReadable, blockSize)
-  let scaleA   = scale div 2                    # round to nearest unit
+  let scaleA   = max(scale, 1) - 1              # round up to nearest unit
   let excls    = getExcls(exclude, excludeFrom, delim)
   var saw      = initHashSet[tuple[dev: Dev, ino: uint64]]()
   let it       = both(roots, fileStrings(file, delim))
@@ -82,8 +82,9 @@ proc du*(file="",delim='\n',oneFileSystem=false,chase=false, dereference=false,
     var tot = 0'u64
     var doEmit = false  # `root` needs a line not printed by post-recurse
     var fresh  = false  # current entry not excluded or already counted
-    template u:untyped = (if inodes: 1'u64 elif apparentSize: lst.stx_size else:
-                          lst.stx_blocks*512)   # item use
+    template u:untyped=(if inodes:1u64 elif not apparentSize: lst.stx_blocks*512
+                elif lst.stx_mode.S_ISREG or lst.stx_mode.S_ISLNK: lst.stx_size
+                else: 0'u64)
     forPath(root, 0, true, chase, oneFileSystem, false, err,
             depth, path, nmAt, ino, dt, lst, dfd, dst, did):
       fresh = false
