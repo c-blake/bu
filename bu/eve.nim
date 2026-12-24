@@ -60,7 +60,7 @@ proc eSE*(x: seq[float]; k, boot, BLimit: int; aFinite: float): float =
       if gNk0(xF, k, x) <= tThresh: st.push xF; break # finite tail: keep sample
       elif subTry == BLimit:            # else: reject this sample & re-try
         if not wnd: erru "eve: hit BLimit: close to long-tailed\n"; wnd = true
-  st.standardDeviationS
+  if st.n > 1: st.standardDeviationS else: Inf
 
 type Emit = enum eTail="tail", eBound="bound"
 proc eve*(low=false, boot=32, BLimit=5, emit={eBound}, aFinite=0.05,
@@ -82,9 +82,9 @@ proc eve*(low=false, boot=32, BLimit=5, emit={eBound}, aFinite=0.05,
     if eTail in emit: echo "tFinite: ",tFinite," > ",tThresh," => long-tailed"
   if eBound in emit:
     let es = x.eSE(k, boot, BLimit, aFinite)
-    xF = xF + shift*es              # Correct finite sample too big bias a bit
+    if es < Inf: xF += shift*es     # Correct finite sample too big bias a bit
     if low: xF = off - xF           # ~Centers for U[-1,1],Triangle,Epanechnikov
-    echo fmtUncertain(xF, es, e0= -2..5)
+    echo if es < Inf: fmtUncertain(xF, es, e0= -2..5) else: $xF & " +- inf"
 
 when isMainModule:
   import cligen; when defined(release): randomize()
