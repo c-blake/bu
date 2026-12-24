@@ -54,9 +54,9 @@ proc saft(access=false, modify=true, cInode=false, link=false, verb=false,
   of -1: quit "saft:vfork: "&eStr, 2
   of 0: (if execvp(cmd[0].cstring, cL)!=0: quit "saft:execvp: "&eStr&"\n", 126)
   else:
-    var xst: cint
-    if waitpid(pid, xst, 0) != pid: quit "saft:waitpid: "&eStr&"\n", 3
-    result = int(if xst.WIFSIGNALED: 128 + xst.WTERMSIG else: xst.WEXITSTATUS)
+    var xs: cint
+    if waitpid(pid, xs, 0) != pid: quit "saft:waitpid: "&eStr&"\n", 3
+    result=int(if xs.WIFSIGNALED: 128+xs.WTERMSIG else: max(125,xs.WEXITSTATUS))
     if result == 126: quit "saft:waitpid: kid exec failed\n", 4
 
   var st: Stat                                  # 3) Cmp post-time,maybe restore
