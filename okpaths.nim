@@ -1,15 +1,18 @@
 import std/[os, posix, strutils, sets]
 
 if paramCount() < 1 or  paramCount() mod 5 != 0: quit """Usage:
-  okpaths ENVAR [DELIM(:) [ITYPE{bcdpfls}(d) [PERMS{rwx}(x) [DEDUP{FL*}(F)]]]]
+  okpaths [VARNM DELIM(:) ITYPE{bcdpfls}(d) PERMS{rwx}(rx) DEDUP{FL*}(F)] [..]
 
-echos re-assembled value for $ENVAR delimited by char DELIM where each element
-kept is i-node type ITYPE with permissions PERMS & optional de-duplication.
+echos re-assembled value for $VARNM delimited by char DELIM where each element
+kept is i-node ls-type ITYPE with permissions PERMS & optional de-duplication.
 
-Eg., PATH=`okpaths PATH` keeps only existing (d)irs executable(x) by an invoking
-user.  DEPDUP starting with 'F' means keep F)irst use, while 'L' keeps L)ast use
-& other means no de-dup (this is case-insensitive).  So, eval `okpaths PATH` is
-nice in rc/init scripts for Unix shells.
+Eg., eval `okpaths PATH : d rx F` keeps only F)irst (r)ead-e(x)ecutable (d)irs
+in :-delim PATH.  DEDUP starting with 'L' means keep L)ast PATH-entry instead
+& other means no de-dup (this is case-insensitive).
+
+This is nice in rc/init scripts for Unix shells since there are several such
+variables (e.g. LD_LIBRARY_PATH) and re-searching perm-blocked, wrong type or
+otherwise inaccessible entries every search is wasteful.
 
 Blocks of the 5 params can repeat (since fork&exec add to shell init time).""",0
 
@@ -34,26 +37,28 @@ for shf in countup(0, paramCount()-1, 5):
     if 'w' in perms: result = result or W_OK
     if 'x' in perms: result = result or X_OK
 
+  type Id = (Dev, Ino)
+  proc id(st: Stat): Id = (st.st_dev, st.st_ino)
   let prms = perm(perms)
   var res: seq[string]            # Result to output (re-joined with delim)
-  var ids: seq[Ino]               # i-node identity; [i] tracks res[i]
+  var ids: seq[Id]                # i-node identity; [i] tracks res[i]
   var st: Stat
-  var did: HashSet[Ino]
+  var did: HashSet[Id]
   for e in paramStr(1+shf).getEnv.split(delim):
     let ec = e.cstring
     if (if 'l' in kinds: lstat(ec, st) else: stat(ec, st)) == 0 and
        st.st_mode.kind in kinds and access(ec, prms) == 0:
       if dedup == 'F':            # F)irst retention
-        if st.st_ino notin did:   # Only add if have not already
+        if st.id     notin did:   # Only add if have not already
           res.add e
-          did.incl st.st_ino
+          did.incl st.id
       elif dedup == 'L':          # L)ast retention
-        if st.st_ino in did:      # Already added; First delete [old]
-          let ino = ids.find(st.st_ino)
-          res.delete ino
-          ids.delete ino
-        did.incl st.st_ino        # Add it
-        ids.add st.st_ino
+        if st.id in did:          # Already added; First delete [old]
+          let id = ids.find(st.id)
+          res.delete id
+          ids.delete id
+        did.incl st.id            # Add it
+        ids.add st.id
         res.add e
       else:                       # Not de-duplicating
         res.add e
