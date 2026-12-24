@@ -1,5 +1,5 @@
 # Package
-version     = "0.19.2"
+version     = "0.19.3"
 author      = "Charles Blake"
 description = "B)asic|But-For U)tility Code/Programs (Usually Nim & With Unix/POSIX/Linux Context)"
 license     = "MIT/ISC"
@@ -181,7 +181,7 @@ else:
 
 # Dependencies
 requires "nim >= 2.0.0", "cligen >= 1.13.2",
-         "adix >= 0.7.9", "nio >= 0.7.12", "fitl >= 0.6.7", "spfun >= 0.7.7"
+         "adix >= 0.7.9", "nio >= 0.8.0", "fitl >= 0.6.7", "spfun >= 0.7.7"
 
 installFiles = @["README.md"]
 import std/[os, strutils]
