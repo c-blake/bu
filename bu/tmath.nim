@@ -93,11 +93,11 @@ proc toSeconds*(hms: HMS): float =
 
 proc toHMS*(seconds: float): HMS =
   ## Convert signed seconds into signed HMS tuple
-  let sec = int(abs(seconds))
+  let sec = seconds.abs.int
   result.sign   = if seconds < 0: -1 else: +1
   result.hour   =  sec div 3600
   result.minute = (sec - result.hour * 3600) div 60
-  result.second = sec.float - float(result.hour * 3600 + result.minute * 60)
+  result.second = seconds.abs - float(result.hour * 3600 + result.minute * 60)
 
 proc addHMS*(args: seq[string]): HMS =
   ## HMS sum of HMS ``args[0]`` and HMS ``args[1]`` (quote "space-")
