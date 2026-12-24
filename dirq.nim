@@ -88,7 +88,8 @@ cmdPfx for A --dir=B cmdPfx for A* patterns; *events* & *wait* are global."""
     of "wait"  : discard argParse(wait, waitD, a)
     of "events": # Need parseopt3 for fancy `sep`; Instead start {}, only add &
       a.key = "events"; a.sep = "="; a.val = pe.unparsedVal #..fallback to Defl.
-      discard argParse(events, eventsD, a); echo "new events: ", events
+      discard argParse(events, eventsD, a)
+      when defined debug: echo "`events`-> ",events
     of "dir"   : dirs.add pe.unparsedVal
     else: # Above clOk check ensures clPositional here; Accumulate onto args[].
       if dirs.len == 0: dirs.add "."
