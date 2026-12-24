@@ -64,18 +64,19 @@ jobs:
           mkdir -p "dist/$assets"
           if [[ "${{ runner.os }}" == "Windows" ]]; then
             cp bin/*.exe LICENSE README.md "dist/$assets/"
-            (cd dist && 7z a "$assets.zip" "$assets")
           else
             find . -maxdepth 1 -type f -perm -u+x -exec cp {} "dist/$assets/" \;
             find ./bu -maxdepth 1 -type f -perm -u+x -exec cp {} "dist/$assets/" \;
             cp LICENSE README.md "dist/$assets/"
-            (cd dist && tar czf "$assets.tar.gz" "$assets")
           fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: artifact-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/*
+          path: |
+            dist/*
+            !dist/*.tar.gz
+            !dist/*.zip
 
   release:
     runs-on: ubuntu-latest
@@ -92,6 +93,14 @@ jobs:
           pattern: artifact-*
           path: dist
           merge-multiple: true
+
+      - name: Package artifacts
+        shell: bash
+        run: |
+          for dir in dist/*/; do
+            name="$(basename "$dir")"
+            tar czf "dist/$name.tar.gz" -C dist "$name"
+          done
 
       - name: Create Release
         shell: bash
