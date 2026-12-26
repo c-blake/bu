@@ -9,7 +9,7 @@ type
   Ww {.packed.} = object        # Weight & Why Size=8B
     w   {.bitsize: 16.}: uint16 # weight: up to 65535
     why {.bitsize: 48.}: uint64 # explanation mask
-  KWw {.packed.} = tuple[kr: Key, ww: Ww] # Key Ref & Value
+  KWw = tuple[kr: Key, ww: Ww]  # Key Ref & Value (packed unneeded)
   WTab* = object                #TODO Add helpers to oats|mfile.nim ..
     keys, wgts: MFile           #  .. to ease this & similar instances.
 proc cap(t: WTab): int = t.wgts.len div KWw.sizeof
