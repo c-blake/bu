@@ -45,7 +45,7 @@ proc explicit(p: string): bool =   # As rc: only /x, ./x, ../x are not searched
   when defined windows: result = result or (q.len > 1 and q[1] == ':')
 
 proc populate(): CritBitTree[seq[string]] =     # All places; [0] wins
-  let dirs = paths & "PATH".getEnv.split(PathSep)
+  let dirs = @paths & "PATH".getEnv.split(PathSep)
   for grp in groups:
     for (ek, p, _) in grp.cmds:
       let k = ek.optionNormalize(no=clCfg.exact)
@@ -136,7 +136,7 @@ else:                                     # Dispatch to program key||die w/err
     let av = cast[cstringArray](av[nShift].addr)
     let slash = '/' in prog
     if not prog.explicit:                 # `path` dirs; $PATH too if has '/'
-      for dir in paths & (if slash: "PATH".getEnv.split(PathSep) else: @[]):
+      for dir in @paths & (if slash: "PATH".getEnv.split(PathSep) else: @[]):
         av[0] = (let full = dir/prog; full.cstring); discard execv(av[0], av)
     if prog.explicit or not slash:        # else execvp would try ./prog
       av[0] = prog.cstring; discard execvp(av[0], av)
