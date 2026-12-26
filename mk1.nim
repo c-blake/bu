@@ -123,7 +123,7 @@ proc mk1(file="/dev/stdin", nl='\n', meta='%', explain=false, keep=false,
           cInterPrint why, cmd[0], cmdP, iPath.relTo(buf[0].addr), ms, iQ, oQ
         buf.setLen buf.len - (iPath.len + 1)  # Pair is handled; Release copy
         continue
-      paths.add iPath                   # Accumulate pair into paths[]
+      paths.add iPath.move              # Accumulate pair into paths[]
       paths.add buf.add0(ms)
       if paths.len >= 2*batch:          # If we have enough do the batch
         doBatch; buf.setLen 0; paths.setLen 0; times.setLen 0
