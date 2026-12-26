@@ -88,5 +88,5 @@ that entails either dynamic linking & `LD_PRELOAD` tricks or a PL-specific API).
 [^4]: `catz` does do an extra `exec(2)` over `bsdcat` which is needed for any
 non-library encodings, such as the OG bzip.  Whether this overhead matters to
 you will depend on the file size distribution.  Whether user format flexibility
-matters depends on encodings. { I also got to use this tool from 2002 until
+matters depends on encodings. { I also got to use this tool from mid-2002 until
 2009/2016 long before `zutils`/`bsdcat` existed, but that's personal. ;-) }
