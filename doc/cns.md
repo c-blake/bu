@@ -34,8 +34,8 @@ https://github.com/c-blake/cligen/wiki/Example-Config-File).  `cns` also honors
 [`CLSYNTAX`](https://github.com/c-blake/clsyntax) (full & exact, anyway).
 
 `program` defaults to be `key` but can be overridden inline in the description
-as shown.  A `'/'` in `{program}` bypasses both configured `path=` directories
-and `$PATH` lookup.
+as shown.  Only a `{program}` starting with `/`, `./` or `../` bypasses `path=`
+directories and `$PATH` lookup; other names, even with a `'/'`, are searched.
 
 `cns` exec(2)s the subcommand, replacing itself:[^1] no `cns` process lingers,
 and signals, tty and exit status are the subcommand's own.  `cns` itself exits 1

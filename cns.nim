@@ -39,12 +39,17 @@ proc maybeAdd(all: var CritBitTree[seq[string]]; k, exe: string) =
            else: (if exe.cstring.access(X_OK)==0: exe else: ""))
   if x.len > 0: (if k in all: all[k].add x else: all[k] = @[x])
 
+proc explicit(p: string): bool =   # As rc: only /x, ./x, ../x are not searched
+  let q = when defined windows: p.replace('\\', '/') else: p
+  result = q.startsWith("/") or q.startsWith("./") or q.startsWith("../")
+  when defined windows: result = result or (q.len > 1 and q[1] == ':')
+
 proc populate(): CritBitTree[seq[string]] =     # All places; [0] wins
   let dirs = paths & "PATH".getEnv.split(PathSep)
   for grp in groups:
     for (ek, p, _) in grp.cmds:
       let k = ek.optionNormalize(no=clCfg.exact)
-      if '/' in p or '\\' in p or (p.len>1 and p[1]==':'): result.maybeAdd k, p
+      if p.explicit: result.maybeAdd k, p
       else: (for dir in dirs: result.maybeAdd k, dir/p)
 
 proc help(sub: string): string =
@@ -114,7 +119,7 @@ if ac == nShift or key in ["-h", "--help"] or (prog = key.find; prog == "help"):
 else:                                     # Dispatch to program key||die w/err
   when defined windows:
     var exe = ""
-    if '/' in prog or '\\' in prog: exe = prog
+    if prog.explicit: exe = prog
     else:
       for dir in paths:
         exe = findExe(dir/prog)
@@ -129,8 +134,10 @@ else:                                     # Dispatch to program key||die w/err
     except OSError as e: quit prog & ": " & e.msg, 127
   else:
     let av = cast[cstringArray](av[nShift].addr)
-    if '/' notin prog:                    # `path` dirs; execvp then try $PATH
-      for dir in paths:
+    let slash = '/' in prog
+    if not prog.explicit:                 # `path` dirs; $PATH too if has '/'
+      for dir in paths & (if slash: "PATH".getEnv.split(PathSep) else: @[]):
         av[0] = (let full = dir/prog; full.cstring); discard execv(av[0], av)
-    av[0] = prog.cstring; discard execvp(av[0], av)
+    if prog.explicit or not slash:        # else execvp would try ./prog
+      av[0] = prog.cstring; discard execvp(av[0], av)
     quit prog & ": " & osErrorMsg(osLastError()), 127
