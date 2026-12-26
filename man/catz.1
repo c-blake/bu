@@ -8,7 +8,7 @@ catz \- ``cat'' for compressed files
 .SH SYNOPSIS
 
 .nf
-.B catz \fI[ -d ] [ -v STDIN_NAME_VAR ] [ FILES [ "-" ] [ < FILE ] ]\fR
+.B catz \fI[ -l ] [ -d ] [ -v STDIN_NAME_VAR ] [ FILES [ "-" ] [ < FILE ] ]\fR
 .fi
 
 .SH DESCRIPTION
@@ -31,7 +31,7 @@ number recognition would fail or if selected decoder programs need a pathname.
 Just as with \fBcat\fR(1), a lone minus sign ("-") filename indicates
 how the standard input stream should be ordered within the catenation.
 
-Currently, \fBcatz\fR has decoders (\fBcatz -l\fR shows this) for
+Currently, \fBcatz\fR has decoders for
 \fBzip\fR,
 \fBgzip\fR,
 \fBcompress\fR,
@@ -46,9 +46,9 @@ Currently, \fBcatz\fR has decoders (\fBcatz -l\fR shows this) for
 \fBzstd\fR and the document formats
 \fB.pdf\fR,
 \fB.ps*\fR, and
-\fB.htm*\fR
-
-If \fICATZ_NOLOSSY\fR is set, lossy decoders like \fBhtml2text\fR aren't used.
+\fB.htm*\fR.
+If \fICATZ\fR is set, it names a replacement decoder table. \fBcatz -l\fR
+prints the active table & quits.
 
 NOTE: Due to limitations in utilities for the format, zip files given as
 paths will have \fBall\fR members catenated, while only the \fBfirst\fR
@@ -81,7 +81,8 @@ work fine.  This is unlikely true of any/many other auto-decoder.
 
 .SH AUTHOR
 
-C.Blake <charlechaud@gmail.com> conceived & wrote \fBcatz\fR.
+C.Blake <charlechaud@gmail.com> conceived & wrote \fBcatz\fR in C before Nov
+2002 and then ported it to Nim many years later.
 
 .SH BUGS
 

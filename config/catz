@@ -1,0 +1,45 @@
+# Empty&[0]=='#' lines here ignored; Hdr always all hex; non-Arg cmdSpecs cannot
+# have \t\n\0. "" encodes arg needed @[0originIx]. vi:set vartabstop=8,9,3,12,8:
+#Exten	HexHdr	Ix	CmdSpec;All \t-sepFields,\n-termRows # od -An -N4 -tx1
+.zip	504b03	2	unzip	-p	
+.ZIP	504b03	2	unzip	-p	
+.gz	1f8b	0	gzip	-cdqf
+.tgz	1f8b	0	gzip	-cdqf
+.Z	1f9d	0	uncompress
+.z	1f9d	0	uncompress
+.bz	425a30	0	bunzip	-Q
+.tbz	425a30	0	bunzip	-Q
+.bz2	425a68	0	bunzip2
+.tbz2	425a68	0	bunzip2
+.bz3	425a33	0	bunzip3
+.tbz3	425a33	0	bunzip3
+.lzo	894c5a4f	0	lzop	-df
+.toz	894c5a4f	0	lzop	-df
+.lz4	04224d18	0	lz4c	-cdT0
+.l4	04224d18	0	lz4c	-cdT0
+.tlz4	04224d18	0	lz4c	-cdT0
+.tl4	04224d18	0	lz4c	-cdT0
+.lz	5d0000	0	lzmadec	-cd
+.lzma	5d0000	0	lzmadec	-cd
+.tlz	5d0000	0	lzmadec	-cd
+.xz	fd377a58	0	pixz	-d
+.txz	fd377a58	0	pixz	-d
+.Lz	4c5a4950	0	plzip	-d
+.tLz	4c5a4950	0	plzip	-d
+.zst	502a4d18	0	pzstd	-cdq
+.zs	502a4d18	0	pzstd	-cdq
+.tzs	502a4d18	0	pzstd	-cdq
+.zst	28b52ffd	0	pzstd	-cdq
+.zs	28b52ffd	0	pzstd	-cdq
+.tzs	28b52ffd	0	pzstd	-cdq
+# Lossy doc->text decoders; Stacked=>ext only; 1st match => ps.x early
+.ps.gz		0	pz2ascii
+.ps.bz		0	pz2ascii
+.ps.bz2		0	pz2ascii
+.ps.xz		0	pz2ascii
+.ps.zs		0	pz2ascii
+.ps	255053	0	ps2ascii
+.pdf	25504446	1	pdftotext		-
+.html	3c21444f	0	html2text	-nobs	-width	8192	-
+.html	3c68746d	0	html2text	-nobs	-width	8192	-
+.htm	3c68746d	0	html2text	-nobs	-width	8192	-

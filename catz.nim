@@ -1,52 +1,28 @@
 import std/[os,posix,strutils,strformat] #LESSOPEN="|-catz %s";tar t -Icatz -f -
 when not declared(stderr): import std/syncio
+import cligen/mslice
 
 proc errstr: string = $strerror(errno)      # Helper proc
 var av0, stdinName, catz_stderr: string     # Global string vars
 
-type Decoder = tuple[ext, hdr: string, inputSlot: int, av: seq[string]]
+type Decoder = tuple[inputSlot: int, av: seq[string]]
+var decs: seq[Decoder]; var fs: seq[MSlice]
+const sep: Sep = (repeat: false, chrDlm: '\t', setDlm: {}, n: 0)
+const PEEK = 16                         # >= longest decoded HdrBytes
+const dfl = block:                      # Drop blank & '#' lines at compile-time
+  (var s = ""; for ln in staticRead("config/catz").splitLines:
+     if ln.len > 0 and ln[0] != '#': s.add ln & '\n'); s
+var tab = MSlice(mem: dfl.cstring, len: dfl.len)
+var cb: array[8192, char]
+if (let cp = getEnv("CATZ"); cp.len > 0):
+  let cf = open(cp.cstring,O_RDONLY);if cf<0:quit &"catz: open {cp}: {errstr()}",1
+  let nCf = read(cf, cb[0].addr, cb.len); discard close(cf)
+  if nCf <= 0 or nCf == cb.len: quit &"catz: read only 8KiB of {cp}",1
+  tab = MSlice(mem: cb[0].addr, len: nCf)
 
-const htmlDecode = @["html2text", "-nobs", "-width", "8192", "-"]
-const decs: seq[Decoder] = @[
-  (".zip"    , "PK\x03"     , 2, @["unzip", "-p", ""]),
-  (".ZIP"    , "PK\x03"     , 2, @["unzip", "-p", ""]),
-  (".gz"     , "\x1F‹"   , 0, @["gzip", "-cdqf"]),
-  (".tgz"    , "\x1F‹"   , 0, @["gzip", "-cdqf"]),
-  (".Z"      , "\x1F"   , 0, @["uncompress"]),
-  (".z"      , "\x1F"   , 0, @["uncompress"]),
-  (".bz"     , "BZ0"        , 0, @["bunzip", "-Q"]),
-  (".tbz"    , "BZ0"        , 0, @["bunzip", "-Q"]),
-  (".bz2"    , "BZh"        , 0, @["bunzip2"]),
-  (".tbz2"   , "BZh"        , 0, @["bunzip2"]),
-  (".bz3"    , "BZ3"        , 0, @["bunzip3"]),
-  (".tbz3"   , "BZ3"        , 0, @["bunzip3"]),
-  (".lzo"    , "‰LZO"    , 0, @["lzop", "-df"]),
-  (".toz"    , "‰LZO"    , 0, @["lzop", "-df"]),
-  (".lz"     , "]\x00\x00"  , 0, @["lzmadec", "-cd"]),
-  (".lzma"   , "]\x00\x00"  , 0, @["lzmadec", "-cd"]),
-  (".tlz"    , "]\x00\x00"  , 0, @["lzmadec", "-cd"]),
-  (".xz"     , "ý7zX"    , 0, @["pixz", "-d"]),
-  (".txz"    , "ý7zX"    , 0, @["pixz", "-d"]),
-  (".Lz"     , "LZIP"       , 0, @["plzip", "-d"]),
-  (".tLz"    , "LZIP"       , 0, @["plzip", "-d"]),
-  (".lz4"    , "\x04\"M\x18", 0, @["lz4c", "-cdT0"]),
-  (".zst"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
-  ( ".zs"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
-  (".tzs"    , "P*M\x18"    , 0, @["pzstd", "-cdq"]),
-  (".zst"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
-  ( ".zs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
-  (".tzs"    , "(\xB5/\xFD" , 0, @["pzstd", "-cdq"]),
-  (".pdf"    , "%PDF"       , 1, @["pdftotext", "", "-"]), #-- LOSSY DECODERS --
-  (".ps"     , "%!PS"       , 0, @["ps2ascii"]),
-  (".ps.gz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
-  (".ps.bz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
-  ( ".ps.bz2", ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
-  (".ps.xz"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
-  (".ps.zs"  , ";xx;"       , 0, @["pz2ascii"]), # Bad header sentinel
-  (".html"   , "<!DO"       , 0, htmlDecode),
-  (".html"   , "<htm"       , 0, htmlDecode),
-  (".htm"    , "<htm"       , 0, htmlDecode)]
-const PEEK = static: (var mx = 0; (for d in decs: mx = max(mx, d.hdr.len)); mx)
+iterator decoders: MSlice =
+  for dec in tab.mSlices('\n', '\r'):
+    if dec.len > 0 and dec[0] != '#': yield dec
 
 proc decode(decIx: int; path: string) = # Use above table to execvp a decoder
   var dc = decs[decIx]
@@ -60,30 +36,41 @@ proc decode(decIx: int; path: string) = # Use above table to execvp a decoder
   discard execvp(dc.av[0].cstring, allocCStringArray(dc.av))
   quit(&"catz: decoder \"{dc.av[0]}\": {errstr()}", 1)
 
-proc sfx2ix(file: string, lim=int.high): int = # Find decoder from sfx
-  result = -1; var best = 0             # LONGEST ext wins: .ps.gz beats .gz
-  for i, d in decs:
-    if i >= lim: break
-    if file.endsWith(d.ext) and d.ext.len > best: result = i; best = d.ext.len
-const noLossy = "x.pdf".sfx2ix          # Fencepost for non-Lossy decoders
+var nX, nH: seq[int]                    # num bytes eXtension, Header
+template matched(dec) =
+  if decs.len <= j: decs.setLen j + 1
+  if decs[j].av.len == 0:
+    sep.split(dec, fs); decs[j].inputSlot = fs[2].parseInt
+    for k in 3..<fs.len: decs[j].av.add $fs[k]
+  return j
+proc sfx2ix(path: string): int =        # 1st dec whose Exten ends `path`
+  var j = 0; for dec in decoders():
+    if nX.len <= j: nX.add dec.find('\t')
+    if path.toMSlice.endsWith(MSlice(mem: dec.mem, len: nX[j])): matched dec
+    inc j
+  -1
 
-proc hdr2ix(hdr: string, lim=int.high): int = # Find decoder from magic
-  result = -1
-  for i, d in decs:
-    if i >= lim: break
-    if hdr.startsWith(d.hdr): return i
+proc hdr2ix(hdr: string): int =         # 1st dec whose HexHdr starts hdr
+  let h = hdr.toHex.toLowerAscii.toMSlice
+  var j = 0; for dec in decoders():
+    if nX.len <= j: nX.add dec.find('\t')
+    if nH.len <= j:
+      nH.add dec.find('\t', start=nX[j] + 1) - nX[j] - 1
+      if nH[j]>2*PEEK: stderr.write &"catz: Hdr={dec[nX[j]+1..nX[j]+nH[j]]}\n"
+    if h.startsWith(MSlice(mem: dec.mem +! nX[j] +! 1, len: nH[j])): matched dec
+    inc j
+  -1
 
-proc file2ix(path: string; fd: cint; hdr: var string; off: var int;
-             lim: int): int =
+proc file2ix(path: string; fd: cint; hdr: var string; off: var int): int =
   result = -1                           # Find decoder from either
   hdr.setLen PEEK
   off = 0
-  if path.len > 0:                      # Try to infer via sfx & return if can
-    if (result = sfx2ix(path, lim); result != -1): return
-  off = read(fd, hdr[0].addr, PEEK)     # ..then via hdr/aka magic number.
-  if off == PEEK: result = hdr2ix(hdr, lim) # Have read enough to classify
-  if lseek(fd, -off, SEEK_CUR) != -1:   # Rewind by whatever was read, if can
-    off = 0                             # Register no stolen bytes.
+  if path.rfind('.') > path.rfind('/'): # Try to infer via sfx & return if can
+    if (result = path.sfx2ix; result >= 0): return
+  if (off = read(fd, hdr.cstring, PEEK); off > 0):
+    hdr.setLen off; result = hdr.hdr2ix # ..then via hdr/aka magic number.
+    if lseek(fd, -off, SEEK_CUR) != -1: # Rewind by whatever was read, if can
+      off = 0                           # Register no stolen bytes.
 
 proc writeAll(fd: cint; buf: var openArray[char]; n0: int): int =
   var n = n0; var off = 0               # Loop control & buf offset
@@ -117,7 +104,6 @@ proc fdCopy(src, dst: cint) =           # File descriptor copy loop
     if writeAll(dst, buf, nR) != nR: quit(17)
   if nR < 0: quit(&"catz: read: {errstr()}", 3)
 
-let cNL = "CATZ_NOLOSSY".existsEnv
 proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
   var hdr = newStringOfCap(PEEK)
   var off: int
@@ -125,7 +111,7 @@ proc oneFile(path: string; do_fork: bool) = # Dispatch just one file
     discard close(0)
     if open(path, O_RDONLY) != 0:
       stderr.write &"{av0}: open(\"{path}\"): {errstr()}\n"; return
-  let decIx = file2ix(path, 0, hdr, off, if cNL: noLossy else: int.high)
+  let decIx = file2ix(path, 0, hdr, off)
   if off > 0:                           # Unseekable; fork to re-prepend hdr
     var fds: array[2, cint]
     if pipe(fds) == -1: stderr.write &"{av0}: pipe: {errstr()}\n"; return
@@ -186,9 +172,7 @@ catz_stderr = getEnv("CATZ_STDERR")     # Save some globals
 av0 = paramStr(0)
 let av = commandLineParams()            # CLoption potato parsing
 if av.len>0 and av[0] == "-l":          # Dump decoder table & exit
-  echo av0," decodes via this table:"; echo "Ext\tByte0-3\tNmSlot\tCommand"
-  for (ext, hdr, slot, av) in decs: echo ext,'\t',hdr,'\t',$slot,'\t',av
-  quit 0
+  stdout.write tab; quit 0
 var o = 0                               # Virtual zero (after next stmt)
 if av.len>0 and av[0] == "-d": inc o    # GNU tar -I option needs a "-d"
 if av.len>o and av[o].startsWith("-v"): # Specify envVar giving stdin name
