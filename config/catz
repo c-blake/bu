@@ -1,6 +1,12 @@
 # Empty&[0]=='#' lines here ignored; Hdr always all hex; non-Arg cmdSpecs cannot
 # have \t\n\0. "" encodes arg needed @[0originIx]. vi:set vartabstop=8,9,3,12,8:
 #Exten	HexHdr	Ix	CmdSpec;All \t-sepFields,\n-termRows # od -An -N4 -tx1
+# Stacked => ext only; 1st match => ps.x early (must precede .x)
+.ps.gz		0	pz2ascii
+.ps.bz		0	pz2ascii
+.ps.bz2		0	pz2ascii
+.ps.xz		0	pz2ascii
+.ps.zs		0	pz2ascii
 .zip	504b03	2	unzip	-p	
 .ZIP	504b03	2	unzip	-p	
 .gz	1f8b	0	gzip	-cdqf
@@ -32,13 +38,8 @@
 .zst	28b52ffd	0	pzstd	-cdq
 .zs	28b52ffd	0	pzstd	-cdq
 .tzs	28b52ffd	0	pzstd	-cdq
-# Lossy doc->text decoders; Stacked=>ext only; 1st match => ps.x early
-.ps.gz		0	pz2ascii
-.ps.bz		0	pz2ascii
-.ps.bz2		0	pz2ascii
-.ps.xz		0	pz2ascii
-.ps.zs		0	pz2ascii
-.ps	255053	0	ps2ascii
+# Lossy doc->text decoders
+.ps	25215053	0	ps2ascii
 .pdf	25504446	1	pdftotext		-
 .html	3c21444f	0	html2text	-nobs	-width	8192	-
 .html	3c68746d	0	html2text	-nobs	-width	8192	-
