@@ -190,7 +190,7 @@ after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
   let nbin = thisDir().parentDir.parentDir/"bin"
   if (let base = "CNS".getEnv("bu"); base.len > 0):
     let all = "CNS_ALL_BU".existsEnv
-    var have: seq[string]                # `bin` mixes "x" & "bu/x" spellings
+    var have: seq[string]               # `bin` mixes "x" & "bu/x" spellings
     var dropped = 0
     if not all:
       for b in bin: have.add b.splitFile.name
@@ -212,8 +212,8 @@ after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
     let cD = getConfigDir()/"cns"
     var cf = cD/base
     var n  = 0
-    while cf.fileExists:                    # stop re-install from littering
-      if readFile(cf) == o: break           # identical copy already exists
+    while cf.fileExists:                # stop re-install from littering
+      if readFile(cf) == o: break       # identical copy already exists
       inc n; cf = cD/base & "." & $n
     if not cf.fileExists:
       try:
