@@ -60,9 +60,9 @@ Benchmark #1: ls
   Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet PC without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
 *hyperfine-1.11 ls
  Time: 2.188020 (u) + 0.910812 (s)=3.175838 (97%) mxRSS 8 MiB
-L2:/dev/shm# $rei tim $tim "/bin/ls>/n"               
+L2:/dev/shm# $rei tim $tim "/bin/ls>/dev/null"               
 184.0 +- 1.4 μs (AlreadySubtracted)Overhead
-403.0 +- 5.4 μs /bin/ls>/n
+403.0 +- 5.4 μs /bin/ls>/dev/null
 L2:/dev/shm# a (100./5)**2
 400.0
 L2:/dev/shm# a 3868./256
