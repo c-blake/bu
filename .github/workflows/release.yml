@@ -99,6 +99,8 @@ jobs:
         run: |
           for dir in dist/*/; do
             name="$(basename "$dir")"
+            chmod +x "$dir"*                       # upload-artifact drops +x
+            chmod -x "$dir"{LICENSE,README.md}
             tar czf "dist/$name.tar.gz" -C dist "$name"
           done
 
