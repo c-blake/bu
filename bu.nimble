@@ -186,6 +186,8 @@ requires "nim >= 2.0.0", "cligen >= 1.13.2",
 installFiles = @["README.md"]
 import std/[os, strutils]
 after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
+  let sub = "BU".getEnv                 # BU=bu/ => links in nimble's bin/bu/
+  let nbin = thisDir().parentDir.parentDir/"bin"
   if (let base = "CNS".getEnv("bu"); base.len > 0):
     let all = "CNS_ALL_BU".existsEnv
     var have: seq[string]                # `bin` mixes "x" & "bu/x" spellings
@@ -194,6 +196,7 @@ after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
       for b in bin: have.add b.splitFile.name
     var o = "# .INI-style file for `cns` in https://github.com/c-blake/bu/\n"
     o.add "doc = \"\"\"*bu*: *B*)asic | *B*)ut-For *U*)tility Programs\"\"\"\n"
+    if sub.len > 0: o.add "path = \"" & nbin/sub & "\"\n"
     for ln in readFile("README.md").splitLines: # potato parser for README.md
       if ln.len > 2:
         if ln.startsWith("# "): o.add "[\""; o.add ln[2..^1]; o.add "\"]\n"
@@ -221,4 +224,12 @@ after install:  # Maybe in 2026 `uninstall` clean-up works (if even should?)
           echo "bu: omitted ",dropped," entries not in `bin`; Set CNS_ALL_BU to keep"
       except: echo "bu: COULD NOT CREATE ",base," INI FILE"
   else: echo "bu: CNS=\"\": Not installing \"cns/bu\"."
+  if sub.len > 0:
+    mkDir nbin/sub
+    for b in bin:
+      let n = b.splitFile.name          # `cns` stays on $PATH
+      let d = if n == "cns": nbin else: nbin/sub
+      exec "ln -sf " & quoteShell(thisDir()/b) & " " & quoteShell(d/n)
+    echo "bu: linked into ",nbin/sub,"; EXPECT nimble Post-hook error"
+    return false                        # Stops nimble making flat links
 # rmFile "README.md"    # nimble prompts; Sigh:Not meant for non-interactive use
